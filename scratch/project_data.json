@@ -1,0 +1,19 @@
+{
+  "id": "28187e71-ec06-4887-94ac-ba397a4fcf4c",
+  "name": "Poster Showcase | Variant 2",
+  "is_draft": false,
+  "folder_id": null,
+  "is_public": true,
+  "access_type": "public",
+  "team": {
+    "id": "79cb3a26-23c9-4e6f-94f9-987876fb291d",
+    "name": "Vitor's Team"
+  },
+  "pages": [
+    {
+      "id": "d9387f6c-635d-415b-9d84-c7d13888124d",
+      "name": "Page 1"
+    }
+  ],
+  "mentionable_users": []
+}

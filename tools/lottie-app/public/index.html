@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MotionStudio Pro — Lottielab & Jitter Extractor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+</head>
+<body>
+  <div class="uui-shell">
+
+    <!-- Top Navigation Bar (Untitled UI Application Header) -->
+    <header class="uui-navbar">
+      <div class="uui-navbar-left">
+        <div class="uui-logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="uui-brand-text">
+          <div class="uui-brand-row">
+            <span class="uui-brand-title">MotionStudio</span>
+            <span class="uui-badge uui-badge-brand">PRO v2.4</span>
+          </div>
+          <span class="uui-brand-sub">Reverse Engineering Video Extractor</span>
+        </div>
+      </div>
+
+      <!-- Center Tabs (Untitled UI Button Group Tabs) -->
+      <nav class="uui-tabs" role="tablist" aria-label="Plataforma de Extração">
+        <button class="uui-tab active" data-tab="lottie" role="tab" aria-selected="true">
+          <svg class="uui-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+          <span>Lottielab</span>
+          <span class="uui-tab-pill">SVG / JSON</span>
+        </button>
+        <button class="uui-tab" data-tab="jitter" role="tab" aria-selected="false">
+          <svg class="uui-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="10 8 16 12 10 16 10 8"></polygon>
+          </svg>
+          <span>Jitter.video</span>
+          <span class="uui-tab-pill">WebGL2</span>
+        </button>
+      </nav>
+
+      <div class="uui-navbar-right">
+        <div class="uui-status-badge">
+          <span class="uui-status-dot"></span>
+          <span>Headless Engine Ready</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="uui-page-header">
+      <div>
+        <h1 id="pageTitle">Extrator Lottielab</h1>
+        <p id="pageDescription">Renderize projetos vetoriais do Lottielab em MP4 H.264 com precisão frame-a-frame e sem marca d'água.</p>
+      </div>
+      <div class="uui-header-meta">
+        <span class="uui-meta-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+          FFmpeg H.264
+        </span>
+        <span class="uui-meta-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Até 120 FPS
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="uui-grid">
+
+      <!-- ═══════════════════════════════════════════════
+           LEFT PANEL: LOTTIE TAB
+      ═══════════════════════════════════════════════ -->
+      <section id="panel-lottie" class="uui-card tab-panel">
+        <div class="uui-card-section">
+          <div class="uui-section-header">
+            <div>
+              <h2>Fonte do Projeto</h2>
+              <p>Insira o link público ou de editor do Lottielab para inspecionar a árvore vetorial.</p>
+            </div>
+          </div>
+
+          <div class="uui-field mt-16">
+            <label for="projectUrl" class="uui-label">URL do Lottielab <span class="uui-required">*</span></label>
+            <div class="uui-input-group">
+              <div class="uui-input-wrap">
+                <svg class="uui-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <input type="text" id="projectUrl" class="uui-input has-icon" placeholder="https://www.lottielab.com/editor?project=..." autocomplete="off" spellcheck="false" value="https://www.lottielab.com/editor?project=28187e71-ec06-4887-94ac-ba397a4fcf4c">
+              </div>
+              <button id="btnInspect" class="uui-btn uui-btn-secondary">
+                <svg class="uui-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Analisar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Project Meta Info -->
+          <div id="metaBox" class="uui-metrics-card hidden">
+            <div class="uui-metric-item">
+              <span class="uui-metric-label">Nome do Arquivo</span>
+              <strong id="metaProjectName" class="uui-metric-value">-</strong>
+            </div>
+            <div class="uui-metric-divider"></div>
+            <div class="uui-metric-item">
+              <span class="uui-metric-label">Resolução</span>
+              <span id="metaDimensions" class="uui-metric-code">-</span>
+            </div>
+            <div class="uui-metric-divider"></div>
+            <div class="uui-metric-item">
+              <span class="uui-metric-label">Duração</span>
+              <span id="metaDuration" class="uui-metric-code">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="uui-divider"></div>
+
+        <!-- Settings -->
+        <div class="uui-card-section">
+          <div class="uui-section-header">
+            <div>
+              <h2>Parâmetros de Codificação</h2>
+              <p>Ajuste a taxa de quadros e compressão H.264 (yuv420p).</p>
+            </div>
+          </div>
+
+          <div class="uui-form-row mt-16">
+            <div class="uui-field">
+              <label for="outputFps" class="uui-label">Taxa de Quadros (FPS)</label>
+              <div class="uui-select-wrap">
+                <select id="outputFps" class="uui-select">
+                  <option value="60" selected>60 FPS — Fluidez Ideal</option>
+                  <option value="30">30 FPS — Padrão Web</option>
+                  <option value="100">100 FPS — Frequência Nativa</option>
+                </select>
+                <svg class="uui-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </div>
+            </div>
+
+            <div class="uui-field">
+              <label for="outputQuality" class="uui-label">Qualidade (CRF)</label>
+              <div class="uui-select-wrap">
+                <select id="outputQuality" class="uui-select">
+                  <option value="14">CRF 14 — Lossless Studio</option>
+                  <option value="16" selected>CRF 16 — Alta Fidelidade</option>
+                  <option value="20">CRF 20 — Otimizado Web</option>
+                </select>
+                <svg class="uui-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="uui-field mt-16">
+            <label for="outputFolder" class="uui-label">Pasta de Destino</label>
+            <div class="uui-input-group">
+              <div class="uui-input-wrap">
+                <svg class="uui-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <input type="text" id="outputFolder" class="uui-input has-icon" placeholder="C:\...">
+              </div>
+              <button type="button" id="btnBrowseLottie" class="uui-btn uui-btn-secondary">
+                <span>Escolher...</span>
+              </button>
+            </div>
+            <div class="uui-quick-folders">
+              <button type="button" class="uui-chip-btn" data-folder-type="exports">Pasta exports/</button>
+              <button type="button" class="uui-chip-btn" data-folder-type="desktop">Área de Trabalho</button>
+              <button type="button" class="uui-chip-btn" data-folder-type="downloads">Downloads</button>
+            </div>
+          </div>
+
+          <div class="uui-field mt-16">
+            <label for="outputFilename" class="uui-label">Nome do Arquivo de Saída</label>
+            <div class="uui-input-wrap">
+              <svg class="uui-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <input type="text" id="outputFilename" class="uui-input has-icon" placeholder="meu-video.mp4" value="poster-showcase.mp4">
+            </div>
+          </div>
+
+          <div class="uui-checkbox-group mt-16">
+            <label class="uui-checkbox-label">
+              <input type="checkbox" id="removeWatermark" class="uui-checkbox-input" checked>
+              <span class="uui-checkbox-box">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="2 6 5 9 10 3"></polyline>
+                </svg>
+              </span>
+              <span class="uui-checkbox-text">
+                <strong>Remover marca d'água automaticamente</strong>
+                <span>Filtra layers promocionais ("Made with Lottielab") antes da renderização.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="uui-card-footer">
+          <button id="btnExtract" class="uui-btn uui-btn-primary uui-btn-block">
+            <svg class="uui-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span>Renderizar e Exportar MP4</span>
+          </button>
+
+          <!-- Progress Container: Lottie -->
+          <div id="progressBox" class="uui-progress-card hidden">
+            <div class="uui-progress-top">
+              <div class="uui-progress-status">
+                <span class="uui-spinner"></span>
+                <span id="progressStepText">Preparando extração...</span>
+              </div>
+              <strong id="progressPercentText" class="uui-progress-pct">0%</strong>
+            </div>
+            <div class="uui-progress-track">
+              <div id="progressBarFill" class="uui-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════
+           LEFT PANEL: JITTER TAB
+      ═══════════════════════════════════════════════ -->
+      <section id="panel-jitter" class="uui-card tab-panel hidden">
+        <div class="uui-card-section">
+          <div class="uui-section-header">
+            <div>
+              <h2>Arquivo Jitter.video</h2>
+              <p>Cole o link de qualquer arquivo público ou compartilhado do Jitter para capturar o canvas WebGL2.</p>
+            </div>
+          </div>
+
+          <div class="uui-field mt-16">
+            <label for="jitterUrl" class="uui-label">URL do Projeto Jitter <span class="uui-required">*</span></label>
+            <div class="uui-input-wrap">
+              <svg class="uui-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+              <input type="text" id="jitterUrl" class="uui-input has-icon" placeholder="https://jitter.video/file/?id=..." autocomplete="off" spellcheck="false" value="https://jitter.video/file/?id=fmE5N7mBo3iOvS9zJcGGNJvv&nodeId=5y6hlvGfAl1HK8PVJz_gE">
+            </div>
+          </div>
+
+          <!-- Jitter callout alert (Untitled UI Alert style) -->
+          <div class="uui-alert mt-16">
+            <div class="uui-alert-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <div class="uui-alert-content">
+              <strong>Captura Direta Skia / WebGL2</strong>
+              <p>O motor isola o <code>#sceneCanvas</code>, detecta resolução e duração originais da artboard, grava o stream bruto a 50 Mbps e transcodifica para MP4 H.264.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="uui-divider"></div>
+
+        <!-- Settings: Jitter -->
+        <div class="uui-card-section">
+          <div class="uui-section-header">
+            <div>
+              <h2>Parâmetros de Captura</h2>
+              <p>Configure a taxa de amostragem do stream e qualidade final do arquivo.</p>
+            </div>
+          </div>
+
+          <div class="uui-form-row mt-16">
+            <div class="uui-field">
+              <label for="jitterFps" class="uui-label">Taxa de Quadros (FPS)</label>
+              <div class="uui-select-wrap">
+                <select id="jitterFps" class="uui-select">
+                  <option value="60" selected>60 FPS — Super Fluido</option>
+                  <option value="30">30 FPS — Padrão</option>
+                  <option value="120">120 FPS — Ultra Motion</option>
+                </select>
+                <svg class="uui-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </div>
+            </div>
+
+            <div class="uui-field">
+              <label for="jitterQuality" class="uui-label">Qualidade (CRF)</label>
+              <div class="uui-select-wrap">
+                <select id="jitterQuality" class="uui-select">
+                  <option value="14">CRF 14 — Lossless Studio</option>
+                  <option value="16" selected>CRF 16 — Alta Fidelidade</option>
+                  <option value="20">CRF 20 — Compacto</option>
+                </select>
+                <svg class="uui-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="uui-field mt-16">
+            <label for="jitterFolder" class="uui-label">Pasta de Destino</label>
+            <div class="uui-input-group">
+              <div class="uui-input-wrap">
+                <svg class="uui-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <input type="text" id="jitterFolder" class="uui-input has-icon" placeholder="C:\...">
+              </div>
+              <button type="button" id="btnBrowseJitter" class="uui-btn uui-btn-secondary">
+                <span>Escolher...</span>
+              </button>
+            </div>
+            <div class="uui-quick-folders">
+              <button type="button" class="uui-chip-btn" data-folder-type="exports">Pasta exports/</button>
+              <button type="button" class="uui-chip-btn" data-folder-type="desktop">Área de Trabalho</button>
+              <button type="button" class="uui-chip-btn" data-folder-type="downloads">Downloads</button>
+            </div>
+          </div>
+
+          <div class="uui-field mt-16">
+            <label for="jitterFilename" class="uui-label">Nome do Arquivo de Saída</label>
+            <div class="uui-input-wrap">
+              <svg class="uui-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <input type="text" id="jitterFilename" class="uui-input has-icon" placeholder="jitter-export.mp4" value="blurry-text-spin.mp4">
+            </div>
+          </div>
+        </div>
+
+        <div class="uui-card-footer">
+          <button id="btnJitterExtract" class="uui-btn uui-btn-primary uui-btn-block">
+            <svg class="uui-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="10 8 16 12 10 16 10 8"></polygon>
+            </svg>
+            <span>Capturar Canvas e Exportar MP4</span>
+          </button>
+
+          <!-- Progress Container: Jitter -->
+          <div id="jitterProgressBox" class="uui-progress-card hidden">
+            <div class="uui-progress-top">
+              <div class="uui-progress-status">
+                <span class="uui-spinner"></span>
+                <span id="jitterProgressStepText">Preparando captura...</span>
+              </div>
+              <strong id="jitterProgressPercentText" class="uui-progress-pct">0%</strong>
+            </div>
+            <div class="uui-progress-track">
+              <div id="jitterProgressBarFill" class="uui-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════════════════════════════════
+           RIGHT PANEL: PREVIEW & OUTPUT MONITOR
+      ═══════════════════════════════════════════════ -->
+      <section class="uui-card uui-preview-card">
+        <div class="uui-preview-topbar">
+          <div class="uui-preview-title-group">
+            <h2 id="previewTitle">Monitor de Visualização</h2>
+            <span id="previewTag" class="uui-badge uui-badge-gray">Aguardando Inspeção</span>
+          </div>
+          <div class="uui-window-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="uui-preview-stage">
+          <!-- Lottie live preview -->
+          <div id="lottieContainer" class="uui-stage-canvas">
+            <div class="uui-empty-state">
+              <div class="uui-featured-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </div>
+              <h3>Nenhuma animação carregada</h3>
+              <p>Cole a URL do Lottielab no painel ao lado e clique em <strong>Analisar</strong> para visualizar o vetor em tempo real.</p>
+            </div>
+          </div>
+
+          <!-- Jitter placeholder -->
+          <div id="jitterPreviewContainer" class="uui-stage-canvas hidden">
+            <div class="uui-empty-state" id="jitterPlaceholder">
+              <div class="uui-featured-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                </svg>
+              </div>
+              <h3>Pronto para Captura Jitter.video</h3>
+              <p>Clique em <strong>Capturar Canvas e Exportar MP4</strong>. O vídeo gravado será exibido aqui assim que a codificação terminar.</p>
+            </div>
+            <img id="jitterThumb" class="hidden" alt="Jitter preview" style="max-width:100%;max-height:460px;border-radius:8px;object-fit:contain;">
+          </div>
+
+          <!-- Result video (shared) -->
+          <video id="resultVideo" class="uui-result-video hidden" controls autoplay loop muted playsinline></video>
+        </div>
+
+        <!-- Result Success Actions -->
+        <div id="resultActions" class="uui-result-bar hidden">
+          <div class="uui-result-info">
+            <div class="uui-success-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h3>Exportação Concluída</h3>
+              <p id="resultFileDetails">-</p>
+            </div>
+          </div>
+
+          <div class="uui-result-buttons">
+            <button id="btnOpenFolder" class="uui-btn uui-btn-secondary">
+              <svg class="uui-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>Mostrar na Pasta</span>
+            </button>
+            <a id="btnDownloadMp4" class="uui-btn uui-btn-primary" download>
+              <svg class="uui-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Baixar MP4</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

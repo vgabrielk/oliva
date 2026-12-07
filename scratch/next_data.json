@@ -1,0 +1,19 @@
+{
+  "props": {
+    "pageProps": {
+      "fileId": "28187e71-ec06-4887-94ac-ba397a4fcf4c",
+      "initialFileMetadata": "error",
+      "userAgent": "node"
+    },
+    "__N_SSP": true
+  },
+  "page": "/lottie/[fileId]",
+  "query": {
+    "fileId": "28187e71-ec06-4887-94ac-ba397a4fcf4c"
+  },
+  "buildId": "tker47QNUdv4955me4Ckj",
+  "isFallback": false,
+  "isExperimentalCompile": false,
+  "gssp": true,
+  "scriptLoader": []
+}

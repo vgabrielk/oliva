@@ -1,0 +1,2882 @@
+{
+  "version": 25,
+  "width": 1200,
+  "height": 1200,
+  "duration": 10,
+  "background": {
+    "colour": {
+      "r": 0,
+      "g": 0,
+      "b": 0
+    },
+    "visible": true
+  },
+  "layers": [
+    {
+      "layerType": "text-layer",
+      "name": "Você sabia que",
+      "locked": false,
+      "visibility": {
+        "staticValue": true,
+        "defaultFrame": 0,
+        "keyframes": [
+          {
+            "frame": 0,
+            "value": true,
+            "easing": {
+              "type": "Hold"
+            }
+          },
+          {
+            "frame": 192,
+            "value": false,
+            "easing": {
+              "type": "Hold"
+            }
+          }
+        ]
+      },
+      "transform": {
+        "position": {
+          "isLocked": false,
+          "staticValue": {
+            "x": 600,
+            "y": 600
+          },
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "scale": {
+          "aspectRatioLocked": false,
+          "staticValue": [
+            1,
+            1
+          ],
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "rotation": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "origin": {
+          "isLocked": true,
+          "staticValue": {
+            "x": 0,
+            "y": 0
+          },
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "skew": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "skewAxis": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "opacity": {
+          "staticValue": 100,
+          "defaultFrame": 0,
+          "keyframes": []
+        }
+      },
+      "content": "Você sabia que",
+      "autoRename": true,
+      "horizontalAlignment": 1,
+      "verticalAlignment": 0,
+      "layout": 0,
+      "fontFamilyTag": "Plus Jakarta Sans",
+      "fontWeight": 600,
+      "fontWidth": 100,
+      "fontSize": 108,
+      "slant": 0,
+      "letterSpacing": 0,
+      "lineHeight": 100,
+      "paragraphSpacing": 0,
+      "layoutDimension": {
+        "aspectRatioLocked": false,
+        "staticValue": [
+          789.0479999999999,
+          136.07999999999998
+        ],
+        "defaultFrame": 0,
+        "keyframes": []
+      },
+      "fixedFrames": [],
+      "styles": [
+        {
+          "type": "stroke",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 100,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -872.97802734375,
+                68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 98,
+                  "value": [
+                    -872.97802734375,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 158,
+                  "value": [
+                    946.7529296875,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -872.97802734375,
+                -68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 98,
+                  "value": [
+                    -872.97802734375,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 158,
+                  "value": [
+                    946.7529296875,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "axesRatio": {
+              "staticValue": 1.7704963169869146,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "radial",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  },
+                  "offset": 0
+                },
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  },
+                  "offset": 1
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 98,
+                  "value": [
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      },
+                      "offset": 0
+                    },
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      },
+                      "offset": 1
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 158,
+                  "value": [
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      },
+                      "offset": 0
+                    },
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      },
+                      "offset": 1
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            }
+          },
+          "thickness": {
+            "staticValue": 2,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "alignment": "outside",
+          "lineCap": "butt",
+          "lineJoin": "miter"
+        },
+        {
+          "type": "stroke",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 100,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -873.95947265625,
+                68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 0,
+                  "value": [
+                    -873.95947265625,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 68,
+                  "value": [
+                    927.1708984375,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -873.95947265625,
+                -68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 0,
+                  "value": [
+                    -873.95947265625,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 68,
+                  "value": [
+                    923.4580078125,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "axesRatio": {
+              "staticValue": 1.5169721712105768,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "radial",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  },
+                  "offset": 0
+                },
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  },
+                  "offset": 1
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            }
+          },
+          "thickness": {
+            "staticValue": 2,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "alignment": "outside",
+          "lineCap": "butt",
+          "lineJoin": "miter"
+        },
+        {
+          "type": "fill",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 100,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -590.87060546875,
+                -412.759033203125
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                594.7861328125,
+                361.13006591796875
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "axesRatio": {
+              "staticValue": 1,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "linear",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "offset": 0,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                },
+                {
+                  "offset": 0.06610796932988279,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  }
+                },
+                {
+                  "offset": 0.13750710559772597,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  }
+                },
+                {
+                  "offset": 0.211717787259358,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 8,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.06610796932988279,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.13750710559772597,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.211717787259358,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 76,
+                  "value": [
+                    {
+                      "offset": 0.20401787080127923,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.3162129923832771,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.8534841785459668,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 98,
+                  "value": [
+                    {
+                      "offset": 0.20401787080127923,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.3162129923832771,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.8534841785459668,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 158,
+                  "value": [
+                    {
+                      "offset": 0.7369183520721347,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.8577559209135445,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.9290808664287509,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "fill",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 20,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -936.3602294921875,
+                0
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                954.97998046875,
+                0
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "axesRatio": {
+              "staticValue": 1,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "linear",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "offset": 0,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                },
+                {
+                  "offset": 0.016325285592209228,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0.9999997897362324
+                  }
+                },
+                {
+                  "offset": 0.03629805987463887,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  }
+                },
+                {
+                  "offset": 0.17138521920941785,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 0,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.016325285592209228,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.03629805987463887,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.17138521920941785,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 68,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.016325285592209228,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.8191847829607314,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 98,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.016325285592209228,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.8191847829607314,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 158,
+                  "value": [
+                    {
+                      "offset": 0.8340039539080245,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.9496441310685962,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.970459362957499,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "blendMode": "normal",
+      "effects": [],
+      "animations": [
+        {
+          "id": "zoom-in",
+          "name": "Zoom",
+          "firstFrame": 0,
+          "duration": 76,
+          "easing": {
+            "type": "Bounce Out"
+          },
+          "values": {
+            "opacity": 100,
+            "initial-scale": 0.75,
+            "direction": 0,
+            "slide-by": 100
+          }
+        }
+      ],
+      "textAnimations": []
+    },
+    {
+      "layerType": "text-layer",
+      "name": "a durabilidade de\num revestimento",
+      "locked": false,
+      "visibility": {
+        "staticValue": true,
+        "defaultFrame": 0,
+        "keyframes": [
+          {
+            "frame": 122,
+            "value": true,
+            "easing": {
+              "type": "Hold"
+            }
+          },
+          {
+            "frame": 279,
+            "value": false,
+            "easing": {
+              "type": "Hold"
+            }
+          }
+        ]
+      },
+      "transform": {
+        "position": {
+          "isLocked": false,
+          "staticValue": {
+            "x": 600,
+            "y": 667.6900863647461
+          },
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "scale": {
+          "aspectRatioLocked": false,
+          "staticValue": [
+            1,
+            1
+          ],
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "rotation": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "origin": {
+          "isLocked": true,
+          "staticValue": {
+            "x": 0,
+            "y": 0
+          },
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "skew": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "skewAxis": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "opacity": {
+          "staticValue": 100,
+          "defaultFrame": 0,
+          "keyframes": []
+        }
+      },
+      "content": "a durabilidade de\num revestimento",
+      "autoRename": true,
+      "horizontalAlignment": 1,
+      "verticalAlignment": 0,
+      "layout": 0,
+      "fontFamilyTag": "Plus Jakarta Sans",
+      "fontWeight": 600,
+      "fontWidth": 100,
+      "fontSize": 108,
+      "slant": 0,
+      "letterSpacing": 0,
+      "lineHeight": 100,
+      "paragraphSpacing": 0,
+      "layoutDimension": {
+        "aspectRatioLocked": false,
+        "staticValue": [
+          901.0439999999998,
+          272.15999999999997
+        ],
+        "defaultFrame": 0,
+        "keyframes": []
+      },
+      "fixedFrames": [],
+      "styles": [
+        {
+          "type": "stroke",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 100,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -872.97802734375,
+                68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 219,
+                  "value": [
+                    -872.97802734375,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 279,
+                  "value": [
+                    946.7529296875,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -872.97802734375,
+                -68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 219,
+                  "value": [
+                    -872.97802734375,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 279,
+                  "value": [
+                    946.7529296875,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "axesRatio": {
+              "staticValue": 1.7704963169869146,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "radial",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  },
+                  "offset": 0
+                },
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  },
+                  "offset": 1
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 219,
+                  "value": [
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      },
+                      "offset": 0
+                    },
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      },
+                      "offset": 1
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 279,
+                  "value": [
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      },
+                      "offset": 0
+                    },
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      },
+                      "offset": 1
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            }
+          },
+          "thickness": {
+            "staticValue": 2,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "alignment": "outside",
+          "lineCap": "butt",
+          "lineJoin": "miter"
+        },
+        {
+          "type": "stroke",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 100,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -873.95947265625,
+                68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 122,
+                  "value": [
+                    -873.95947265625,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 189,
+                  "value": [
+                    927.1708984375,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -873.95947265625,
+                -68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 122,
+                  "value": [
+                    -873.95947265625,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 189,
+                  "value": [
+                    923.4580078125,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "axesRatio": {
+              "staticValue": 1.5169721712105768,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "radial",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  },
+                  "offset": 0
+                },
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  },
+                  "offset": 1
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            }
+          },
+          "thickness": {
+            "staticValue": 2,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "alignment": "outside",
+          "lineCap": "butt",
+          "lineJoin": "miter"
+        },
+        {
+          "type": "fill",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 100,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -590.87060546875,
+                -412.759033203125
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                594.7861328125,
+                361.13006591796875
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "axesRatio": {
+              "staticValue": 1,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "linear",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "offset": 0,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                },
+                {
+                  "offset": 0.06610796932988279,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  }
+                },
+                {
+                  "offset": 0.13750710559772597,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  }
+                },
+                {
+                  "offset": 0.211717787259358,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 130,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.06610796932988279,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.13750710559772597,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.211717787259358,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 198,
+                  "value": [
+                    {
+                      "offset": 0.20401787080127923,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.3162129923832771,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.8534841785459668,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 219,
+                  "value": [
+                    {
+                      "offset": 0.20401787080127923,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.3162129923832771,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.8534841785459668,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 279,
+                  "value": [
+                    {
+                      "offset": 0.7369183520721347,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.8577559209135445,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.9290808664287509,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "fill",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 20,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -936.3602294921875,
+                0
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                954.97998046875,
+                0
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "axesRatio": {
+              "staticValue": 1,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "linear",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "offset": 0,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                },
+                {
+                  "offset": 0.016325285592209228,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0.9999997897362324
+                  }
+                },
+                {
+                  "offset": 0.03629805987463887,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  }
+                },
+                {
+                  "offset": 0.17138521920941785,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 122,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.016325285592209228,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.03629805987463887,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.17138521920941785,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 189,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.016325285592209228,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.8191847829607314,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 219,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.016325285592209228,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.8191847829607314,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 279,
+                  "value": [
+                    {
+                      "offset": 0.8340039539080245,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.9496441310685962,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.970459362957499,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "blendMode": "normal",
+      "effects": [],
+      "animations": [
+        {
+          "id": "zoom-in",
+          "name": "Zoom",
+          "firstFrame": 122,
+          "duration": 76,
+          "easing": {
+            "type": "Bounce Out"
+          },
+          "values": {
+            "opacity": 100,
+            "initial-scale": 0.75,
+            "direction": 0,
+            "slide-by": 100
+          }
+        }
+      ],
+      "textAnimations": []
+    },
+    {
+      "layerType": "text-layer",
+      "name": "começa antes mesmo\nda aplicação?",
+      "locked": false,
+      "visibility": {
+        "staticValue": true,
+        "defaultFrame": 0,
+        "keyframes": [
+          {
+            "frame": 266,
+            "value": true,
+            "easing": {
+              "type": "Hold"
+            }
+          },
+          {
+            "frame": 511,
+            "value": false,
+            "easing": {
+              "type": "Hold"
+            }
+          }
+        ]
+      },
+      "transform": {
+        "position": {
+          "isLocked": false,
+          "staticValue": {
+            "x": 600,
+            "y": 668.0400009155273
+          },
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "scale": {
+          "aspectRatioLocked": false,
+          "staticValue": [
+            1,
+            1
+          ],
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "rotation": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "origin": {
+          "isLocked": true,
+          "staticValue": {
+            "x": 0,
+            "y": 0
+          },
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "skew": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "skewAxis": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "opacity": {
+          "staticValue": 100,
+          "defaultFrame": 0,
+          "keyframes": []
+        }
+      },
+      "content": "começa antes mesmo\nda aplicação?",
+      "autoRename": true,
+      "horizontalAlignment": 1,
+      "verticalAlignment": 0,
+      "layout": 0,
+      "fontFamilyTag": "Plus Jakarta Sans",
+      "fontWeight": 600,
+      "fontWidth": 100,
+      "fontSize": 108,
+      "slant": 0,
+      "letterSpacing": 0,
+      "lineHeight": 100,
+      "paragraphSpacing": 0,
+      "layoutDimension": {
+        "aspectRatioLocked": false,
+        "staticValue": [
+          1146.9599999999996,
+          272.15999999999997
+        ],
+        "defaultFrame": 0,
+        "keyframes": []
+      },
+      "fixedFrames": [],
+      "styles": [
+        {
+          "type": "stroke",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 100,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -872.97802734375,
+                68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 417,
+                  "value": [
+                    -872.97802734375,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 511,
+                  "value": [
+                    946.7529296875,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -872.97802734375,
+                -68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 417,
+                  "value": [
+                    -872.97802734375,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 511,
+                  "value": [
+                    946.7529296875,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "axesRatio": {
+              "staticValue": 1.7704963169869146,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "radial",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  },
+                  "offset": 0
+                },
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  },
+                  "offset": 1
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 417,
+                  "value": [
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      },
+                      "offset": 0
+                    },
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      },
+                      "offset": 1
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 511,
+                  "value": [
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      },
+                      "offset": 0
+                    },
+                    {
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      },
+                      "offset": 1
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            }
+          },
+          "thickness": {
+            "staticValue": 2,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "alignment": "outside",
+          "lineCap": "butt",
+          "lineJoin": "miter"
+        },
+        {
+          "type": "stroke",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 100,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -873.95947265625,
+                68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 266,
+                  "value": [
+                    -873.95947265625,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 371,
+                  "value": [
+                    927.1708984375,
+                    68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -873.95947265625,
+                -68.03997802734375
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 266,
+                  "value": [
+                    -873.95947265625,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 371,
+                  "value": [
+                    923.4580078125,
+                    -68.03997802734375
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            },
+            "axesRatio": {
+              "staticValue": 1.5169721712105768,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "radial",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  },
+                  "offset": 0
+                },
+                {
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  },
+                  "offset": 1
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            }
+          },
+          "thickness": {
+            "staticValue": 2,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "alignment": "outside",
+          "lineCap": "butt",
+          "lineJoin": "miter"
+        },
+        {
+          "type": "fill",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 100,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -590.87060546875,
+                -412.759033203125
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                594.7861328125,
+                361.13006591796875
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "axesRatio": {
+              "staticValue": 1,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "linear",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "offset": 0,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                },
+                {
+                  "offset": 0.06610796932988279,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  }
+                },
+                {
+                  "offset": 0.13750710559772597,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  }
+                },
+                {
+                  "offset": 0.211717787259358,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 279,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.06610796932988279,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.13750710559772597,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.211717787259358,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 384,
+                  "value": [
+                    {
+                      "offset": 0.20401787080127923,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.3162129923832771,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.8534841785459668,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 417,
+                  "value": [
+                    {
+                      "offset": 0.20401787080127923,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.3162129923832771,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.8534841785459668,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 511,
+                  "value": [
+                    {
+                      "offset": 0.7369183520721347,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.8577559209135445,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.9290808664287509,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "fill",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 20,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                -936.3602294921875,
+                0
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                954.97998046875,
+                0
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "axesRatio": {
+              "staticValue": 1,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "linear",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "offset": 0,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                },
+                {
+                  "offset": 0.016325285592209228,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0.9999997897362324
+                  }
+                },
+                {
+                  "offset": 0.03629805987463887,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 1
+                  }
+                },
+                {
+                  "offset": 0.17138521920941785,
+                  "colour": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 0
+                  }
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": [
+                {
+                  "frame": 266,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.016325285592209228,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.03629805987463887,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 0.17138521920941785,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 371,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.016325285592209228,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.8191847829607314,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 417,
+                  "value": [
+                    {
+                      "offset": 0,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.016325285592209228,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.8191847829607314,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                },
+                {
+                  "frame": 511,
+                  "value": [
+                    {
+                      "offset": 0.8340039539080245,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    },
+                    {
+                      "offset": 0.9496441310685962,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0.9999997897362324
+                      }
+                    },
+                    {
+                      "offset": 0.970459362957499,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 1
+                      }
+                    },
+                    {
+                      "offset": 1,
+                      "colour": {
+                        "r": 255,
+                        "g": 255,
+                        "b": 255,
+                        "a": 0
+                      }
+                    }
+                  ],
+                  "easing": {
+                    "type": "Linear"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "blendMode": "normal",
+      "effects": [],
+      "animations": [
+        {
+          "id": "zoom-in",
+          "name": "Zoom",
+          "firstFrame": 266,
+          "duration": 118,
+          "easing": {
+            "type": "Bounce Out"
+          },
+          "values": {
+            "opacity": 100,
+            "initial-scale": 0.75,
+            "direction": 0,
+            "slide-by": 100
+          }
+        }
+      ],
+      "textAnimations": []
+    },
+    {
+      "layerType": "shape-layer",
+      "name": "BG",
+      "locked": true,
+      "visibility": {
+        "staticValue": true,
+        "defaultFrame": 0,
+        "keyframes": []
+      },
+      "fixedFrames": [],
+      "transform": {
+        "position": {
+          "isLocked": false,
+          "staticValue": {
+            "x": 600,
+            "y": 600
+          },
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "scale": {
+          "aspectRatioLocked": false,
+          "staticValue": [
+            1,
+            1
+          ],
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "rotation": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "origin": {
+          "isLocked": true,
+          "staticValue": {
+            "x": 0,
+            "y": 0
+          },
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "skew": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "skewAxis": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "opacity": {
+          "staticValue": 100,
+          "defaultFrame": 0,
+          "keyframes": []
+        }
+      },
+      "pathDirection": 1,
+      "geometry": {
+        "type": "rectangle",
+        "dimensions": {
+          "aspectRatioLocked": false,
+          "staticValue": [
+            1200.0000747849554,
+            1200.000056621409
+          ],
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "cornerRadius": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        }
+      },
+      "styles": [
+        {
+          "type": "fill",
+          "hidden": false,
+          "opacity": {
+            "staticValue": 100,
+            "defaultFrame": 0,
+            "keyframes": []
+          },
+          "paint": {
+            "type": "gradient",
+            "startPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                0,
+                600
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "endPoint": {
+              "aspectRatioLocked": false,
+              "staticValue": [
+                0,
+                -600
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "axesRatio": {
+              "staticValue": 1,
+              "defaultFrame": 0,
+              "keyframes": []
+            },
+            "gradientType": "linear",
+            "colourStops": {
+              "staticValue": [
+                {
+                  "colour": {
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1
+                  },
+                  "offset": 0
+                },
+                {
+                  "colour": {
+                    "r": 62,
+                    "g": 62,
+                    "b": 62,
+                    "a": 0.9999841209349595
+                  },
+                  "offset": 1
+                }
+              ],
+              "defaultFrame": 0,
+              "keyframes": []
+            }
+          }
+        }
+      ],
+      "trimPath": {
+        "start": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "end": {
+          "staticValue": 100,
+          "defaultFrame": 0,
+          "keyframes": []
+        },
+        "offset": {
+          "staticValue": 0,
+          "defaultFrame": 0,
+          "keyframes": []
+        }
+      },
+      "blendMode": "normal",
+      "effects": [],
+      "animations": []
+    }
+  ]
+}

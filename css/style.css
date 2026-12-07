@@ -1,0 +1,686 @@
+/* ==========================================================================
+   TOKENS
+   PLACEHOLDER — a cliente ainda vai enviar a paleta de cores e a tipografia
+   definitivas (identidade visual em produção). Os valores abaixo são
+   neutros e genéricos, só para dar um visual coeso enquanto isso não chega;
+   trocar aqui é suficiente — o resto do CSS só consome estas variáveis.
+   ========================================================================== */
+:root {
+  --color-bg:      #f4f3ef;
+  --color-fg:      #14130f;
+  --color-muted:   #6f6c63;
+  --color-line:    #d8d5cc;
+  --color-accent:  #ff5a2d;
+  --color-accent-dark: #c9441c;
+  --color-bg-inv:  #14130f;
+  --color-fg-inv:  #f4f3ef;
+
+  --font-display: "Neue Montreal", "Helvetica Neue", Arial, sans-serif;
+  --font-body:    "Suisse Intl", "Helvetica Neue", Arial, sans-serif;
+
+  --gutter: clamp(20px, 4vw, 48px);
+  --radius: 0; /* pedido da cliente: sem cantos arredondados */
+
+  /* Curvas e tempos de assinatura (Referência Artefato Design / Jordy) */
+  --ease-elastic: cubic-bezier(0.33, 0.32, 0.1, 1.03);
+  --ease-curtain: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-reveal:  cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-soft:    cubic-bezier(0.785, 0.135, 0.15, 0.86);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.overflow-hidden {
+  overflow: hidden !important;
+  touch-action: none;
+}
+
+/* ==========================================================================
+   PRELOADER DUAL CURTAIN (Referência Jordy — Artefato Design)
+   Recorte com Clip-Path: Fundo branco = texto preto; Fundo preto = texto branco
+   ========================================================================== */
+#loader {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: auto;
+}
+
+/* Cortinas em Tela Cheia */
+.loader__curtain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+/* Cortina 1: Fundo Branco (atrás) com Texto Preto */
+.loader__curtain--white {
+  background-color: #ffffff;
+  z-index: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+/* Cortina 2: Frente Preta com Texto Branco */
+.loader__curtain--black {
+  background-color: #000000;
+  z-index: 2;
+  clip-path: inset(0 0 0 0);
+}
+
+/* Container do Logo perfeitamente centralizado em ambas as camadas */
+.loader__logo {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.loader__logo-text {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 9vw, 96px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  user-select: none;
+}
+
+/* No fundo preto: Texto BRANCO puro */
+.loader__logo-text.text-white {
+  color: #ffffff;
+}
+.loader__logo-text.text-white .dot {
+  color: #ffffff;
+}
+
+/* No fundo branco: Texto PRETO puro (escuro) */
+.loader__logo-text.text-black {
+  color: #000000;
+}
+.loader__logo-text.text-black .dot {
+  color: #000000;
+}
+
+/* Estados de carregamento e saída */
+body[data-load="first-loading"] .loader__curtain--black {
+  clip-path: inset(0 0 0 0);
+}
+body[data-load="first-loading"] .loader__curtain--white {
+  clip-path: inset(0 0 0 0);
+}
+
+/* FASE DE SAÍDA:
+   1. A cortina preta DESCE (corta do topo para baixo) de 0s a 0.8s:
+      Ao descer, corta a palavra exatamente no meio revelando o texto preto sobre branco!
+   2. A cortina branca SOBE (corta da base para cima) de 0.8s a 1.6s:
+      Ao subir, recolhe para o topo revelando o Hero do site!
+*/
+body[data-load="first-leaving"] .loader__curtain--black {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.8s var(--ease-curtain) 0s;
+}
+
+body[data-load="first-leaving"] .loader__curtain--white {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.8s var(--ease-curtain) 0.8s;
+}
+
+/* Logo desvanece suavemente ao final da subida */
+body[data-load="first-leaving"] .loader__curtain--white .loader__logo {
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-curtain) 1.3s;
+}
+
+/* Assim que termina a animação (done), o loader some IMEDIATAMENTE sem nenhum loading residual */
+body[data-load="done"] #loader {
+  display: none !important;
+}
+
+img, canvas, video { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+ul, dl, dd { margin: 0; padding: 0; list-style: none; }
+h1, h2 { margin: 0; font-family: var(--font-display); }
+
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.dot { color: var(--color-accent-dark); }
+
+/* ==========================================================================
+   HEADER
+   ========================================================================== */
+.site-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px var(--gutter);
+  mix-blend-mode: difference;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: opacity 0.6s var(--ease-reveal), transform 0.6s var(--ease-reveal);
+}
+body[data-load="done"] .site-header {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.05s;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+.site-header .dot {
+  color: inherit;
+}
+
+.nav { display: flex; gap: 32px; }
+.nav a { font-size: 14px; letter-spacing: 0.02em; }
+.nav a:hover { opacity: 0.6; }
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  width: 28px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 4px;
+}
+.nav-toggle span { height: 1.5px; background: currentColor; }
+
+/* ==========================================================================
+   HERO
+   Técnica pedida no briefing (não o conteúdo/identidade das referências):
+   vídeo full-bleed, autoplay + mudo + loop, sem NENHUM indicador ou controle (como um GIF).
+   ========================================================================== */
+.hero {
+  position: relative;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--color-bg-inv);
+  color: var(--color-fg-inv);
+}
+
+.hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transform: scale(1.12);
+  transition: transform 2.2s var(--ease-reveal);
+  will-change: transform;
+}
+body[data-load="done"] .hero__video {
+  transform: scale(1);
+}
+
+/* Grão sutil sobre o vídeo — textura orgânica, reforça a camada "motion" pedida no briefing */
+.hero__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.4s steps(4) infinite;
+}
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-2%, 2%); }
+  50%  { transform: translate(2%, -2%); }
+  75%  { transform: translate(-1%, -1%); }
+  100% { transform: translate(0, 0); }
+}
+
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(20,19,15,0.55) 0%, rgba(20,19,15,0.15) 35%, rgba(20,19,15,0.35) 75%, rgba(20,19,15,0.7) 100%);
+  pointer-events: none;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 var(--gutter);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hero__eyebrow {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s var(--ease-reveal), transform 0.6s var(--ease-reveal);
+}
+body[data-load="done"] .hero__eyebrow {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.05s;
+}
+
+.hero__title {
+  font-size: clamp(48px, 11vw, 132px);
+  line-height: 0.92;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Split-Words / Word-Wrap Masking (Assinatura Jordy / Artefato) */
+.hero__title .word-wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.hero__title .word-wrap > span {
+  display: inline-block;
+  transform: translateY(115%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+body[data-load="done"] .hero__title .word-wrap > span {
+  animation: slideUpTitle 1.1s var(--ease-elastic) 0.06s both;
+}
+
+body[data-load="done"] .hero__title .word-wrap:nth-of-type(2) > span {
+  animation-delay: 0.18s;
+}
+
+@keyframes slideUpTitle {
+  0% {
+    opacity: 0;
+    transform: translateY(115%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero__subtitle {
+  margin-top: 20px;
+  font-size: clamp(14px, 1.6vw, 18px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(244, 243, 239, 0.75);
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--ease-reveal), transform 0.6s var(--ease-reveal);
+}
+body[data-load="done"] .hero__subtitle {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.18s;
+}
+
+.hero__scroll {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 243, 239, 0.65);
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-reveal), transform 0.8s var(--ease-reveal);
+}
+body[data-load="done"] .hero__scroll {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  transition-delay: 0.68s;
+}
+
+.hero__scroll-line {
+  width: 1px;
+  height: 36px;
+  background: rgba(244, 243, 239, 0.4);
+  overflow: hidden;
+}
+.hero__scroll-line::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-accent);
+  animation: scrollLine 1.8s ease-in-out infinite;
+}
+@keyframes scrollLine {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__grain { animation: none; }
+  .hero__video { transform: none; transition: none; }
+  .hero__title .word-wrap > span { transform: none; opacity: 1; animation: none; }
+  .hero__eyebrow, .hero__subtitle, .hero__scroll, .site-header { opacity: 1; transform: none; transition: none; }
+}
+
+/* ==========================================================================
+   SOBRE
+   Referência do briefing: marinahelena.com/cecilia → imagem grande, deslocada
+   verticalmente e "sangrando" para fora da grade (posicionamento assimétrico).
+   ========================================================================== */
+.about {
+  padding: 140px var(--gutter) 100px;
+  border-bottom: 1px solid var(--color-line);
+  overflow: hidden;
+}
+
+.about__name {
+  font-size: clamp(40px, 9vw, 96px);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.about__tags {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.pill {
+  padding: 6px 14px;
+  border: 1px solid var(--color-accent-dark);
+  color: var(--color-accent-dark);
+  border-radius: var(--radius);
+}
+
+.about__body {
+  margin-top: 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+/* Bloco de imagem grande, deslocado para baixo e "sangrando" além do padding
+   do container — é a leitura do posicionamento visto em marinahelena.com/cecilia */
+.about__media {
+  position: relative;
+  margin-top: 64px;
+  margin-left: calc(var(--gutter) * -1);
+  width: calc(100% + var(--gutter));
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-line);
+}
+.about__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about__content {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.about__bio {
+  max-width: 50ch;
+  font-size: clamp(16px, 1.6vw, 20px);
+  line-height: 1.6;
+}
+
+.about__meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 32px;
+  align-content: start;
+}
+
+.about__meta dt {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin-bottom: 6px;
+}
+
+.about__meta dd {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.about__meta a:hover { color: var(--color-accent-dark); }
+
+/* ==========================================================================
+   PROJETOS
+   Referência do briefing: marinahelena.com/cecilia → forma de mostrar os
+   projetos (aprovado). Vídeos em loop mudo, sem NENHUM controle/indicador —
+   comportam-se como um GIF. Espaçamento entre blocos inspirado em
+   andwalsh.com/work/all/plenty/ — respiro generoso (gap ≈ altura da mídia).
+   ========================================================================== */
+.work {
+  padding: 140px var(--gutter);
+}
+
+.work__head h2 {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.work__list {
+  margin-top: 72px;
+  display: flex;
+  flex-direction: column;
+  /* respiro generoso entre projetos, no espírito de andwalsh.com/work/all/plenty/ */
+  gap: clamp(96px, 14vw, 220px);
+}
+
+.work__link { display: block; }
+
+.work__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-bg-inv);
+}
+
+.work__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.001); /* evita frestas de sub-pixel no hover-scale */
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none; /* sem clique para pausar — comportamento de GIF */
+}
+
+.work__link:hover .work__video { transform: scale(1.035); }
+
+.work__info {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 18px;
+}
+
+.work__index {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.work__title {
+  font-size: clamp(20px, 2.6vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.work__cat {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.work__cta {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+.work__link:hover .work__cta {
+  border-color: var(--color-accent-dark);
+  color: var(--color-accent-dark);
+}
+
+/* ==========================================================================
+   CONTATO
+   ========================================================================== */
+.contact {
+  padding: 140px var(--gutter);
+  text-align: center;
+  background: var(--color-bg-inv);
+  color: var(--color-fg-inv);
+}
+
+.contact .eyebrow { color: rgba(244, 243, 239, 0.6); }
+
+.contact__cta {
+  font-size: clamp(32px, 6.5vw, 72px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.contact__email {
+  display: inline-block;
+  margin-top: 40px;
+  font-size: clamp(16px, 2vw, 20px);
+  border-bottom: 1px solid rgba(244, 243, 239, 0.4);
+}
+.contact__email:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+.contact__socials {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.contact__socials a:hover { color: var(--color-accent); }
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px var(--gutter);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  background: var(--color-bg-inv);
+  color: rgba(244, 243, 239, 0.6);
+}
+
+/* ==========================================================================
+   REVEAL ON SCROLL (about media + work items)
+   ========================================================================== */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.9s var(--ease-reveal), transform 1s var(--ease-reveal);
+  will-change: transform, opacity;
+}
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 900px) {
+  .about__body { grid-template-columns: 1fr; gap: 40px; }
+  .about__media {
+    order: -1;
+    margin-top: 0;
+    margin-left: calc(var(--gutter) * -1);
+    width: calc(100% + var(--gutter) * 2);
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 780px) {
+  .nav {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    background: var(--color-bg-inv);
+    color: var(--color-fg-inv);
+  }
+  .nav a { font-size: 22px; }
+  .site-header.nav-open .nav { display: flex; }
+  .site-header.nav-open { mix-blend-mode: normal; }
+  .nav-toggle { display: flex; z-index: 41; }
+  .about__meta { grid-template-columns: 1fr 1fr; }
+  .work__list { gap: 72px; }
+  .work__info { gap: 12px 18px; }
+}

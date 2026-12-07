@@ -1,0 +1,15 @@
+{
+  "id": "433ddb84-81c4-45ae-ae6b-2a02c9c1df5e",
+  "name": "Poster Showcase | Variant 2",
+  "x": 0,
+  "y": 740,
+  "is_draft": false,
+  "access_type": "public",
+  "is_public": false,
+  "latest_version_id": "24759475",
+  "account": {
+    "id": "79cb3a26-23c9-4e6f-94f9-987876fb291d",
+    "name": "Vitor's Team",
+    "folder_id": null
+  }
+}

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel · Oliva</title>
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <link rel="stylesheet" href="admin.css">
+  <script src="../js/supabase-config.js"></script>
+</head>
+<body>
+  <!-- Aviso de configuração -->
+  <section id="view-config" class="center hidden">
+    <div class="card narrow">
+      <img src="../images/logo-roxa-clean.png" alt="Oliva" class="logo">
+      <h1>Falta configurar o Supabase</h1>
+      <p>Abra <code>js/supabase-config.js</code> e preencha a <strong>Project URL</strong> e a chave <strong>anon public</strong> do seu projeto (Supabase → Project Settings → API).</p>
+    </div>
+  </section>
+
+  <!-- Login -->
+  <section id="view-login" class="center hidden">
+    <form id="login-form" class="card narrow">
+      <img src="../images/logo-roxa-clean.png" alt="Oliva" class="logo">
+      <h1>Painel do site</h1>
+      <label>E-mail<input type="email" name="email" required autocomplete="username"></label>
+      <label>Senha<input type="password" name="password" required autocomplete="current-password"></label>
+      <button type="submit" class="btn primary">Entrar</button>
+      <p id="login-msg" class="msg"></p>
+    </form>
+  </section>
+
+  <!-- Painel -->
+  <section id="view-app" class="hidden">
+    <header class="topbar">
+      <img src="../images/logo-branca-clean.png" alt="Oliva" class="logo-sm">
+      <nav class="tabs">
+        <button data-tab="conteudo" class="active">Conteúdo</button>
+        <button data-tab="midias">Mídias</button>
+        <button data-tab="redes">Redes sociais</button>
+        <button data-tab="mensagens">Mensagens <span id="badge" class="badge hidden"></span></button>
+      </nav>
+      <div class="top-actions">
+        <a href="../" target="_blank" class="btn ghost-light">Ver site ↗</a>
+        <button id="logout" class="btn ghost-light">Sair</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- CONTEÚDO -->
+      <div class="tab" id="tab-conteudo">
+        <form id="form-conteudo">
+          <div class="card">
+            <h2>Apresentação</h2>
+            <div class="grid-2">
+              <label>Título (nome)<input name="titulo"></label>
+              <label>Número<input name="numero"></label>
+            </div>
+            <label>Serviços <small>(um por linha)</small><textarea name="servicos" rows="5"></textarea></label>
+            <label>Bio<textarea name="bio" rows="4"></textarea></label>
+            <label>Vídeo principal (URL)
+              <div class="row">
+                <input name="hero_video_url">
+                <label class="btn ghost file-btn">Enviar vídeo<input type="file" accept="video/*" id="hero-upload" hidden></label>
+              </div>
+            </label>
+          </div>
+
+          <div class="card">
+            <h2>Final da página</h2>
+            <div class="grid-2">
+              <label>Título à esquerda<input name="titulo_rodape"></label>
+              <label>Título à direita (data)<input name="data_rodape"></label>
+            </div>
+            <label>Frase de destaque <small>(Enter = quebra de linha no desktop)</small><textarea name="frase" rows="3"></textarea></label>
+          </div>
+
+          <div class="card">
+            <h2>Rodapé e contato</h2>
+            <div class="grid-2">
+              <label>E-mail<input name="email" type="email"></label>
+              <label>WhatsApp <small>(só números, com DDI)</small><input name="whatsapp_numero" inputmode="numeric"></label>
+              <label>WhatsApp como aparece no site<input name="whatsapp_exibicao"></label>
+              <label>Copyright<input name="copyright"></label>
+              <label>Designer<input name="designer"></label>
+              <label>Estúdio<input name="estudio"></label>
+            </div>
+            <label>Endereço<textarea name="endereco" rows="3"></textarea></label>
+          </div>
+
+          <div class="savebar">
+            <span id="conteudo-msg" class="msg"></span>
+            <button type="submit" class="btn primary">Salvar alterações</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- MÍDIAS -->
+      <div class="tab hidden" id="tab-midias">
+        <div class="card">
+          <h2>Adicionar mídia</h2>
+          <p class="muted">Envie arquivos (vídeos ou imagens) ou cole um link. Novas mídias entram no fim da lista.</p>
+          <div class="row wrap-row">
+            <label class="btn primary file-btn">Enviar arquivos<input type="file" id="midia-upload" accept="image/*,video/*" multiple hidden></label>
+            <span class="muted">ou</span>
+            <input id="midia-url" placeholder="https://...mp4 ou .jpg" class="grow">
+            <button id="midia-url-add" class="btn ghost">Adicionar link</button>
+          </div>
+          <p id="midia-msg" class="msg"></p>
+        </div>
+        <div id="midias-list" class="list"></div>
+      </div>
+
+      <!-- REDES -->
+      <div class="tab hidden" id="tab-redes">
+        <div class="card">
+          <h2>Redes sociais</h2>
+          <div id="redes-list"></div>
+          <div class="row mt">
+            <button id="rede-add" class="btn ghost">+ Adicionar rede</button>
+            <span class="grow"></span>
+            <span id="redes-msg" class="msg"></span>
+            <button id="redes-save" class="btn primary">Salvar redes</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENSAGENS -->
+      <div class="tab hidden" id="tab-mensagens">
+        <div class="row mb">
+          <h2 class="no-m">Mensagens do formulário</h2>
+          <span class="grow"></span>
+          <label class="check"><input type="checkbox" id="only-unread"> Só não lidas</label>
+          <button id="msgs-reload" class="btn ghost">Atualizar</button>
+        </div>
+        <div id="msgs-list" class="list"></div>
+      </div>
+    </main>
+  </section>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
