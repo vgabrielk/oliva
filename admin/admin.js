@@ -15,6 +15,16 @@ if (!cfg.url || !cfg.anonKey) {
 
 const sb = createClient(cfg.url, cfg.anonKey);
 
+// Convite vindo do link (#convite=CODIGO&email=...)
+const hashParams = new URLSearchParams(location.hash.slice(1));
+let convite = null;
+try { convite = JSON.parse(sessionStorage.getItem('convite') || 'null'); } catch { convite = null; }
+if (hashParams.get('convite')) {
+  convite = { codigo: hashParams.get('convite'), email: (hashParams.get('email') || '').toLowerCase() };
+  sessionStorage.setItem('convite', JSON.stringify(convite));
+  history.replaceState(null, '', location.pathname);
+}
+
 // ---------------------------------------------------------------- ícones
 const I = {
   up: '<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>',
@@ -28,6 +38,8 @@ const I = {
   x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   reply: '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 5 5v6"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
+  copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+  users: '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
 };
 
@@ -73,13 +85,23 @@ function busy(btn, on) { btn?.classList.toggle('is-loading', on); }
 // ---------------------------------------------------------------- auth
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return show('view-login');
+  if (!session) { setAuthMode(convite ? 'signup' : 'login'); return show('view-login'); }
+
+  let tinhaConvite = false;
+  if (convite) {
+    tinhaConvite = true;
+    await sb.rpc('aceitar_convite', { p_codigo: convite.codigo });
+    sessionStorage.removeItem('convite');
+    convite = null;
+  }
 
   const { data: ok, error } = await sb.rpc('is_admin');
   if (error || !ok) {
     await sb.auth.signOut();
+    setAuthMode('login');
     show('view-login');
     setMsg($('#login-msg'), error ? 'Erro ao verificar permissão: ' + error.message
+      : tinhaConvite ? 'Convite inválido ou expirado. Peça um novo link.'
       : 'Este usuário não tem permissão de administrador.', true);
     return;
   }
@@ -91,17 +113,66 @@ async function boot() {
   loadMidias();
   loadRedes();
   loadMensagens();
+  loadEquipe();
+  if (tinhaConvite) toast('Bem-vindo à equipe!');
 }
+
+let authMode = 'login';
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === 'signup';
+  $('#auth-title').textContent = signup ? 'Criar sua conta' : 'Entrar no painel';
+  $('#auth-sub').textContent = signup ? 'Defina uma senha para acessar o painel.' : 'Gerencie o conteúdo do site.';
+  $('#auth-submit').textContent = signup ? 'Criar conta' : 'Entrar';
+  $('#field-pass2').classList.toggle('hidden', !signup);
+  $('#login-pass').autocomplete = signup ? 'new-password' : 'current-password';
+  $('#invite-note').classList.toggle('hidden', !convite);
+  const email = $('#login-email');
+  if (convite?.email) { email.value = convite.email; email.readOnly = true; } else { email.readOnly = false; }
+  const sw = $('#auth-switch');
+  sw.classList.toggle('hidden', !convite);
+  sw.innerHTML = signup
+    ? 'Já tem conta? <button type="button" class="link" data-mode="login">Entrar</button>'
+    : 'Primeiro acesso? <button type="button" class="link" data-mode="signup">Criar conta</button>';
+  setMsg($('#login-msg'), '');
+}
+$('#auth-switch').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-mode]');
+  if (b) setAuthMode(b.dataset.mode);
+});
 
 $('#login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = new FormData(e.target);
-  const btn = e.target.querySelector('button');
+  const email = String(f.get('email') || '').trim();
+  const password = String(f.get('password') || '');
+  const msg = $('#login-msg');
+  const btn = $('#auth-submit');
+  if (!email || !password) return setMsg(msg, 'Preencha e-mail e senha.', true);
+
+  if (authMode === 'signup') {
+    if (password.length < 8) return setMsg(msg, 'Use uma senha com pelo menos 8 caracteres.', true);
+    if (password !== f.get('password2')) return setMsg(msg, 'As senhas não conferem.', true);
+    busy(btn, true);
+    setMsg(msg, '');
+    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { convite: convite?.codigo || '' } } });
+    busy(btn, false);
+    if (error) {
+      if (/registered|already/i.test(error.message)) {
+        setAuthMode('login');
+        return setMsg(msg, 'Este e-mail já tem conta. Entre com sua senha para aceitar o convite.', true);
+      }
+      return setMsg(msg, error.message, true);
+    }
+    if (!data.session) return setMsg(msg, 'Conta criada. Confirme pelo e-mail que enviamos e depois entre aqui.');
+    return boot();
+  }
+
   busy(btn, true);
-  setMsg($('#login-msg'), '');
-  const { error } = await sb.auth.signInWithPassword({ email: f.get('email'), password: f.get('password') });
+  setMsg(msg, '');
+  const { error } = await sb.auth.signInWithPassword({ email, password });
   busy(btn, false);
-  if (error) return setMsg($('#login-msg'), 'E-mail ou senha inválidos.', true);
+  if (error) return setMsg(msg, 'E-mail ou senha inválidos.', true);
   boot();
 });
 
@@ -115,12 +186,13 @@ function openTab(name) {
   $$('.nav-item[data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
   $$('.tab').forEach((t) => t.classList.toggle('hidden', t.id !== 'tab-' + name));
   if (name === 'mensagens') loadMensagens();
+  if (name === 'equipe') loadEquipe();
   history.replaceState(null, '', '#' + name);
   window.scrollTo({ top: 0 });
 }
 $$('.nav-item[data-tab]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
 const initial = location.hash.slice(1);
-if (['conteudo', 'midias', 'redes', 'mensagens'].includes(initial)) openTab(initial);
+if (['conteudo', 'midias', 'redes', 'equipe', 'mensagens'].includes(initial)) openTab(initial);
 
 // ---------------------------------------------------------------- conteúdo
 const formC = $('#form-conteudo');
@@ -502,5 +574,97 @@ $$('.segmented button').forEach((b) => b.addEventListener('click', () => {
   loadMensagens();
 }));
 $('#msgs-reload').addEventListener('click', loadMensagens);
+
+// ---------------------------------------------------------------- equipe
+const fmtData = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+const linkConvite = (c) => `${location.origin}/admin/#convite=${c.codigo}&email=${encodeURIComponent(c.email)}`;
+const textoConvite = (link) => `Oi! Você foi convidado para o painel do site Oliva. Crie sua senha por este link (vale 7 dias): ${link}`;
+let convitesCache = [];
+
+async function loadEquipe() {
+  const [eq, cv] = await Promise.all([
+    sb.rpc('equipe'),
+    sb.from('convites_admin').select('id,email,codigo,expira_em').gt('expira_em', new Date().toISOString()).order('created_at', { ascending: false })
+  ]);
+  const list = $('#equipe-list');
+  if (eq.error) {
+    list.innerHTML = `<div class="empty">${esc(eq.error.message)}</div>`;
+  } else {
+    list.innerHTML = eq.data.map((p) => `
+      <div class="person" data-user="${p.user_id}">
+        <span class="avatar">${esc(p.email.charAt(0))}</span>
+        <div class="person-info">
+          <div class="person-email">${esc(p.email)}${p.voce ? '<span class="tag">Você</span>' : ''}</div>
+          <div class="person-sub">Desde ${fmtData.format(new Date(p.desde))}${p.ultimo_acesso ? ' · último acesso ' + fmtData.format(new Date(p.ultimo_acesso)) : ''}</div>
+        </div>
+        ${p.voce ? '' : `<button class="icon-btn danger" data-act="remover" data-email="${esc(p.email)}" title="Remover acesso" aria-label="Remover acesso">${I.trash}</button>`}
+      </div>`).join('');
+  }
+
+  convitesCache = cv.data || [];
+  $('#convites-panel').classList.toggle('hidden', !convitesCache.length);
+  $('#convites-list').innerHTML = convitesCache.map((c) => `
+    <div class="person" data-convite="${c.id}">
+      <span class="avatar pending">${I.mail}</span>
+      <div class="person-info">
+        <div class="person-email">${esc(c.email)}</div>
+        <div class="person-sub">Aguardando · expira em ${fmtData.format(new Date(c.expira_em))}</div>
+      </div>
+      <button class="icon-btn" data-act="copiar" title="Copiar link" aria-label="Copiar link">${I.copy}</button>
+      <button class="icon-btn danger" data-act="cancelar" title="Cancelar convite" aria-label="Cancelar convite">${I.x}</button>
+    </div>`).join('');
+}
+
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); toast('Link copiado'); }
+  catch { toast('Não foi possível copiar. Selecione o link e copie manualmente.', true); }
+}
+
+$('#convite-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('#convite-email').value.trim().toLowerCase();
+  const msg = $('#convite-msg');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setMsg(msg, 'Informe um e-mail válido.', true);
+  const btn = $('#convite-btn');
+  busy(btn, true);
+  setMsg(msg, '');
+  // Um convite por e-mail: gerar de novo substitui o anterior
+  await sb.from('convites_admin').delete().eq('email', email);
+  const { data, error } = await sb.from('convites_admin').insert({ email }).select('id,email,codigo,expira_em').single();
+  busy(btn, false);
+  if (error) return fail(msg, error);
+  const link = linkConvite(data);
+  $('#convite-para').textContent = email;
+  $('#convite-link').value = link;
+  $('#convite-wa').href = 'https://wa.me/?text=' + encodeURIComponent(textoConvite(link));
+  $('#convite-result').classList.remove('hidden');
+  $('#convite-email').value = '';
+  loadEquipe();
+});
+$('#convite-copy').addEventListener('click', () => copiar($('#convite-link').value));
+$('#convite-link').addEventListener('focus', (e) => e.target.select());
+
+$('#equipe-list').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-act=remover]');
+  if (!btn) return;
+  if (!confirm(`Remover o acesso de ${btn.dataset.email} ao painel?`)) return;
+  const { error } = await sb.rpc('remover_admin', { p_user: btn.closest('.person').dataset.user });
+  if (error) return fail(null, error);
+  toast('Acesso removido');
+  loadEquipe();
+});
+
+$('#convites-list').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = Number(btn.closest('.person').dataset.convite);
+  const c = convitesCache.find((x) => x.id === id);
+  if (!c) return;
+  if (btn.dataset.act === 'copiar') return copiar(linkConvite(c));
+  const { error } = await sb.from('convites_admin').delete().eq('id', id);
+  if (error) return fail(null, error);
+  toast('Convite cancelado');
+  loadEquipe();
+});
 
 boot();

@@ -325,3 +325,34 @@ input[type=checkbox] { width: auto; height: auto; }
 
 /* Botão-label dentro de campos (upload) */
 .field label.btn { display: inline-flex; align-items: center; font-size: 13.5px; font-weight: 500; gap: 6px; }
+
+/* ---------- Convite (login) ---------- */
+.invite-note { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: -8px 0 20px; border-radius: var(--radius-sm); background: var(--active); color: var(--purple); font-size: 13px; font-weight: 500; }
+.auth-switch { margin-top: 16px; text-align: center; font-size: 13px; color: var(--text-2); }
+input[readonly] { background: var(--hover); color: var(--text-2); }
+
+/* ---------- Equipe ---------- */
+.panel-body .url-add { margin: 0; }
+.invite-result { margin-top: 16px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #FCFBFC; }
+.invite-result p { margin-bottom: 8px; }
+.invite-result strong { color: var(--text); font-weight: 500; }
+.copy-box { display: flex; gap: 8px; }
+.copy-box input { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+#convite-msg { margin-top: 10px; }
+.people { margin-top: 12px; border-top: 1px solid var(--border); }
+.person { display: flex; align-items: center; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--border); }
+.person:last-child { border-bottom: 0; }
+.person .avatar { width: 32px; height: 32px; font-size: 13px; }
+.person .avatar.pending { background: var(--hover); color: var(--text-3); }
+.person-info { flex: 1; min-width: 0; }
+.person-email { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.person-sub { font-size: 12.5px; color: var(--text-3); }
+.tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--lime); color: var(--purple); font-size: 11px; font-weight: 600; }
+.people .empty { padding: 28px 24px; }
+
+@media (max-width: 640px) {
+  .copy-box { flex-wrap: wrap; }
+  .copy-box input { flex-basis: 100%; }
+  .person { padding: 12px 16px; }
+  .panel-body .url-add { flex-direction: column; }
+}

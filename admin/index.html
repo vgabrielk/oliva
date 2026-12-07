@@ -30,8 +30,12 @@
   <section id="view-login" class="auth hidden">
     <form id="login-form" class="auth-card" novalidate>
       <img src="/images/logo-roxa-clean.png" alt="Oliva" class="auth-logo">
-      <h1>Entrar no painel</h1>
-      <p class="muted">Gerencie o conteúdo do site.</p>
+      <h1 id="auth-title">Entrar no painel</h1>
+      <p class="muted" id="auth-sub">Gerencie o conteúdo do site.</p>
+      <div class="invite-note hidden" id="invite-note">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+        <span>Você foi convidado para a equipe.</span>
+      </div>
       <div class="field">
         <label for="login-email">E-mail</label>
         <input id="login-email" type="email" name="email" required autocomplete="username">
@@ -40,8 +44,13 @@
         <label for="login-pass">Senha</label>
         <input id="login-pass" type="password" name="password" required autocomplete="current-password">
       </div>
-      <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+      <div class="field hidden" id="field-pass2">
+        <label for="login-pass2">Confirmar senha</label>
+        <input id="login-pass2" type="password" name="password2" autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="auth-submit">Entrar</button>
       <p id="login-msg" class="form-msg" role="alert"></p>
+      <p class="auth-switch hidden" id="auth-switch"></p>
     </form>
   </section>
 
@@ -65,6 +74,10 @@
         <button class="nav-item" data-tab="redes">
           <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
           <span>Redes sociais</span>
+        </button>
+        <button class="nav-item" data-tab="equipe">
+          <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Equipe</span>
         </button>
         <button class="nav-item" data-tab="mensagens">
           <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>
@@ -219,6 +232,57 @@
             <span id="redes-msg" class="form-msg"></span>
             <button id="redes-save" class="btn btn-primary">Salvar</button>
           </div>
+        </div>
+      </section>
+
+      <!-- EQUIPE -->
+      <section class="tab hidden" id="tab-equipe">
+        <header class="page-head">
+          <div>
+            <h1>Equipe</h1>
+            <p class="muted">Pessoas com acesso a este painel.</p>
+          </div>
+        </header>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Adicionar pessoa</h2>
+            <p>Gere um link de convite e envie para a pessoa. O link vale por 7 dias e só funciona com o e-mail informado.</p>
+          </div>
+          <div class="panel-body">
+            <form class="url-add" id="convite-form" autocomplete="off">
+              <input id="convite-email" type="email" placeholder="email@exemplo.com" required aria-label="E-mail da pessoa">
+              <button class="btn btn-primary" id="convite-btn">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                Gerar convite
+              </button>
+            </form>
+            <div class="invite-result hidden" id="convite-result">
+              <p class="small muted">Link de convite para <strong id="convite-para"></strong></p>
+              <div class="copy-box">
+                <input id="convite-link" readonly>
+                <button class="btn btn-secondary" type="button" id="convite-copy">
+                  <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>
+                  Copiar
+                </button>
+                <a class="btn btn-secondary" id="convite-wa" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/></svg>
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+            <p id="convite-msg" class="form-msg"></p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Membros</h2></div>
+          <div class="people" id="equipe-list"></div>
+        </div>
+
+        <div class="panel hidden" id="convites-panel">
+          <div class="panel-head"><h2>Convites pendentes</h2></div>
+          <div class="people" id="convites-list"></div>
         </div>
       </section>
 
