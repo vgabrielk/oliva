@@ -276,12 +276,25 @@
   var aberturaFim = new Promise(function (resolve) {
     var reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!comAbertura || reduzir) { html.classList.remove('com-abertura'); document.body.dataset.load = 'done'; resolve(); return; }
+    // Bloqueia a rolagem durante a abertura SEM esconder a barra de rolagem
+    // (esconder a barra faz a página mudar de largura e "tremer" no final).
+    var teclas = { ' ': 1, PageDown: 1, PageUp: 1, ArrowDown: 1, ArrowUp: 1, Home: 1, End: 1 };
+    function travar(e) { if (e.type !== 'keydown' || teclas[e.key]) e.preventDefault(); }
+    ['wheel', 'touchmove', 'keydown'].forEach(function (t) { window.addEventListener(t, travar, { passive: false }); });
+    function destravar() {
+      ['wheel', 'touchmove', 'keydown'].forEach(function (t) { window.removeEventListener(t, travar, { passive: false }); });
+    }
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    setTimeout(destravar, 6000); // segurança
+
     var foi = false;
     function sair() {
       if (foi) return; foi = true;
       setTimeout(function () {
         document.body.dataset.load = 'first-leaving';
         setTimeout(resolve, 1500);                 // cortina verde começa a subir
+        setTimeout(destravar, 1500);               // já dá para rolar quando a cortina verde sobe
         setTimeout(function () {                   // fim da subida
           document.body.dataset.load = 'done';
         }, 2400);
