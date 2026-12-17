@@ -20,21 +20,28 @@ document.documentElement.classList.add('js');
     interno = tipo === 'navigate' && document.referrer && new URL(document.referrer).host === location.host;
   } catch (e) {}
   var reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!interno && !reduzir) document.documentElement.classList.add('com-abertura');
+  var editando = /[?&]editar=1/.test(location.search) && window.parent !== window;
+  if (editando) document.documentElement.classList.add('modo-edicao');
+  if (!interno && !reduzir && !editando) document.documentElement.classList.add('com-abertura');
+  // tema salvo no editor (cores e fontes): aplicado antes de desenhar para não piscar
+  try {
+    var t = JSON.parse(localStorage.getItem('olivaTema') || 'null');
+    if (t) for (var k in t) if (/^--[a-z-]+$/.test(k)) document.documentElement.style.setProperty(k, t[k]);
+  } catch (e) {}
 })();
 </script>
 </head>
 <body data-load="first-loading">
 <div id="loader" aria-hidden="true">
   <div class="loader__curtain loader__curtain--light">
-    <div class="loader__logo-wrapper"><img src="/assets/oliva/logo-oliva.png" alt="" class="loader-brand-logo"></div>
+    <div class="loader__logo-wrapper"><img src="/assets/oliva/logo-oliva.png" alt="" class="loader-brand-logo" data-img="logo"></div>
   </div>
   <div class="loader__curtain loader__curtain--dark">
-    <div class="loader__logo-wrapper"><img src="/assets/oliva/logo-oliva-branca.png" alt="" class="loader-brand-logo"></div>
+    <div class="loader__logo-wrapper"><img src="/assets/oliva/logo-oliva-branca.png" alt="" class="loader-brand-logo" data-img="logo_branca"></div>
   </div>
 </div>
 <header class="site-header">
-  <a class="logo" href="/" aria-label="Oliva Design — início"><img src="/assets/oliva/logo-oliva.png" alt="Oliva Design" width="900" height="380"></a>
+  <a class="logo" href="/" aria-label="Oliva Design — início"><img src="/assets/oliva/logo-oliva.png" alt="Oliva Design" width="900" height="380" data-editavel-img="logo"></a>
   <nav class="site-nav" aria-label="Principal">
     <a href="/projetos/">Projetos</a>
     <a href="/sobre/" aria-current="page">Sobre</a>
@@ -44,26 +51,26 @@ document.documentElement.classList.add('js');
 <main>
 <h1 class="sr-only">Sobre a Oliva Design</h1>
 <section class="sobre sobre--lima" id="sobre" aria-labelledby="sobre-titulo">
-  <h2 class="sobre-titulo" id="sobre-titulo" data-linhas>Por trás do Oliva,<br>ideias encontram forma.</h2>
-  <p class="sobre-palavras" data-linhas>Criativa<br>Autoral<br>Intuitiva</p>
+  <h2 class="sobre-titulo" id="sobre-titulo" data-linhas data-editavel="sobre.titulo">Por trás do Oliva,<br>ideias encontram forma.</h2>
+  <p class="sobre-palavras" data-linhas data-editavel="sobre.palavras">Criativa<br>Autoral<br>Intuitiva</p>
   <div class="sobre-texto">
-    <p data-linhas>Sou Luisa Felix, Designer Gráfico com 3 anos de experiência. Ao longo da minha trajetória, encontrei no design uma maneira de unir arte, estratégia e comunicação.</p>
-    <p data-linhas>Hoje, através do Oliva Design, busco transformar ideias em projetos visuais com identidade, intenção e significado.</p>
+    <p data-linhas data-editavel="sobre.texto1">Sou Luisa Felix, Designer Gráfico com 3 anos de experiência. Ao longo da minha trajetória, encontrei no design uma maneira de unir arte, estratégia e comunicação.</p>
+    <p data-linhas data-editavel="sobre.texto2">Hoje, através do Oliva Design, busco transformar ideias em projetos visuais com identidade, intenção e significado.</p>
   </div>
 </section>
 <section class="servicos" aria-labelledby="servicos-titulo">
-  <h2 class="servicos-titulo" id="servicos-titulo" data-linhas>Serviços &amp;<br>Expertises</h2>
-  <p class="servicos-intro" data-linhas>A Oliva transforma ideias em soluções visuais, explorando diferentes linguagens e possibilidades do design. Cada projeto combina sensibilidade estética, criatividade e intenção para criar comunicações autênticas, funcionais e alinhadas aos objetivos de cada negócio.</p>
+  <h2 class="servicos-titulo" id="servicos-titulo" data-linhas data-editavel="servicos.titulo">Serviços &amp;<br>Expertises</h2>
+  <p class="servicos-intro" data-linhas data-editavel="servicos.intro">A Oliva transforma ideias em soluções visuais, explorando diferentes linguagens e possibilidades do design. Cada projeto combina sensibilidade estética, criatividade e intenção para criar comunicações autênticas, funcionais e alinhadas aos objetivos de cada negócio.</p>
   <div class="servicos-lista">
-    <article class="card-servico sobe" style="--d:0ms"><h3>Estratégia</h3><p>Posicionamento de Marca, Comunicação Estratégica e Planejamento Criativo.</p></article>
-    <article class="card-servico sobe" style="--d:120ms"><h3>Marca</h3><p>Identidade Visual e Conceito Visual.</p></article>
-    <article class="card-servico sobe" style="--d:240ms"><h3>Desdobramento</h3><p>Campanhas, Embalagens, Materiais de PDV, Materiais Impressos, Eventos, Materiais Promocionais e Direção de Arte.</p></article>
+    <article class="card-servico sobe" style="--d:0ms"><h3 data-editavel="servicos.c1.titulo">Estratégia</h3><p data-editavel="servicos.c1.texto">Posicionamento de Marca, Comunicação Estratégica e Planejamento Criativo.</p></article>
+    <article class="card-servico sobe" style="--d:120ms"><h3 data-editavel="servicos.c2.titulo">Marca</h3><p data-editavel="servicos.c2.texto">Identidade Visual e Conceito Visual.</p></article>
+    <article class="card-servico sobe" style="--d:240ms"><h3 data-editavel="servicos.c3.titulo">Desdobramento</h3><p data-editavel="servicos.c3.texto">Campanhas, Embalagens, Materiais de PDV, Materiais Impressos, Eventos, Materiais Promocionais e Direção de Arte.</p></article>
   </div>
 </section>
 <section class="contato" id="contato" aria-labelledby="contato-titulo">
   <h2 class="sr-only" id="contato-titulo">Contato</h2>
   <div class="sobe">
-    <div class="contato-logo"><img src="/assets/oliva/logo-oliva.png" alt="Oliva Design" width="900" height="380" loading="lazy"></div>
+    <div class="contato-logo"><img src="/assets/oliva/logo-oliva.png" alt="Oliva Design" width="900" height="380" loading="lazy" data-editavel-img="logo"></div>
     <a class="contato-email" data-email href="mailto:luisafelix.designer@gmail.com">luisafelix.designer@gmail.com</a>
     <ul class="contato-redes">
       <li><a data-rede="whatsapp" href="#" target="_blank" rel="noopener">WHATSAPP<svg class="seta" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a></li>
@@ -83,7 +90,7 @@ document.documentElement.classList.add('js');
   </form>
 </section>
 </main>
-<footer class="rodape-final"><span>© 2026 Oliva Design · Luisa Felix</span><span>Todos os direitos reservados.</span></footer>
+<footer class="rodape-final"><span data-editavel="rodape.esquerda">© 2026 Oliva Design · Luisa Felix</span><span data-editavel="rodape.direita">Todos os direitos reservados.</span></footer>
 <script src="/js/supabase-config.js"></script>
 <script src="/js/oliva-dados.js"></script>
 <script src="/js/oliva.js"></script>

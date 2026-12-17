@@ -67,3 +67,12 @@ Estrutura em `supabase/site-novo.sql`. As tabelas antigas (`site_conteudo`, `mid
 Se o Supabase estiver fora do ar ou sem projetos, o site usa `js/oliva-dados.js` como reserva.
 
 **Backup do painel antigo:** pasta `backup-painel-antigo-2026-12-17/` (painel, scripts, SQL e os dados das tabelas antigas em JSON). A página antiga continua em `index-antigo.html`.
+
+## Editor visual (aba "Editar site" no painel)
+
+A tabela `site_blocos` guarda o que for editado na aba **Editar site**: textos do Sobre, dos Serviços e do rodapé, o logo (normal e claro) e o tema (cores e fontes). Estrutura em `supabase/site-blocos.sql`.
+
+- Clique num texto da prévia e escreva por cima. Clique no logo para trocar.
+- Cores e fontes ficam no painel ao lado. Se o roxo ficar difícil de ler sobre o fundo, aparece um aviso.
+- Nada vai para o ar até clicar em **Salvar e publicar**. **Descartar** desfaz o que não foi salvo.
+- **Restaurar textos e visual originais** apaga tudo da tabela e o site volta ao conteúdo do HTML.

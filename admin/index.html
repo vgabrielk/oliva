@@ -67,6 +67,10 @@
           <span>Projetos</span>
           <span class="nav-count" id="count-projetos"></span>
         </button>
+        <button class="nav-item" data-tab="visual">
+          <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+          <span>Editar site</span>
+        </button>
         <button class="nav-item" data-tab="contato">
           <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
           <span>Contato e redes</span>
@@ -217,6 +221,77 @@
             <button type="submit" class="btn btn-primary" id="ed-salvar">Salvar projeto</button>
           </div>
         </form>
+      </section>
+
+      <!-- EDITOR VISUAL -->
+      <section class="tab tab-largo hidden" id="tab-visual">
+        <header class="page-head">
+          <div>
+            <h1>Editar site</h1>
+            <p class="muted">Clique em um texto da prévia para escrever por cima. Clique no logo para trocar. Cores e fontes ficam no painel ao lado.</p>
+          </div>
+        </header>
+
+        <div class="vis-barra">
+          <div class="segmented" role="tablist" aria-label="Página">
+            <button class="active" data-pag="/">Início</button>
+            <button data-pag="/sobre/">Sobre</button>
+            <button data-pag="/contato/">Contato</button>
+          </div>
+          <div class="segmented" aria-label="Tamanho da tela">
+            <button class="active" data-tela="computador">Computador</button>
+            <button data-tela="celular">Celular</button>
+          </div>
+          <span class="spacer"></span>
+          <span class="vis-status" id="vis-status">Tudo salvo</span>
+          <button type="button" class="btn btn-ghost" id="vis-descartar" disabled>Descartar</button>
+          <button type="button" class="btn btn-primary" id="vis-salvar" disabled>Salvar e publicar</button>
+        </div>
+
+        <div class="vis-area">
+          <div class="vis-palco" id="vis-palco">
+            <iframe id="vis-frame" title="Prévia do site para edição" src="about:blank"></iframe>
+          </div>
+
+          <aside class="vis-lado" aria-label="Cores, fontes e imagens">
+            <div class="panel">
+              <div class="panel-head"><h2>Cores</h2><p>Valem para o site todo.</p></div>
+              <div class="panel-body vis-cores" id="vis-cores"></div>
+              <p class="vis-aviso hidden" id="vis-contraste" role="status"></p>
+              <div class="panel-foot"><button type="button" class="btn btn-ghost" id="vis-cores-reset">Voltar às cores da marca</button></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h2>Fontes</h2></div>
+              <div class="panel-body grid">
+                <div class="field col-12"><label for="vis-fonte-titulo">Títulos</label><select id="vis-fonte-titulo"></select></div>
+                <div class="field col-12"><label for="vis-fonte-texto">Textos</label><select id="vis-fonte-texto"></select></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h2>Imagens</h2><p>Use PNG com fundo transparente.</p></div>
+              <div class="panel-body vis-imgs">
+                <div class="vis-img" data-chave="logo">
+                  <div class="vis-img-prev"><img alt="" src="/assets/oliva/logo-oliva.png"></div>
+                  <div><strong>Logo</strong><span class="muted small">Topo, contato e abertura</span></div>
+                  <label class="btn btn-secondary">Trocar<input type="file" accept="image/*" hidden></label>
+                </div>
+                <div class="vis-img escuro" data-chave="logo_branca">
+                  <div class="vis-img-prev"><img alt="" src="/assets/oliva/logo-oliva-branca.png"></div>
+                  <div><strong>Logo clara</strong><span class="muted small">Cortina roxa da abertura</span></div>
+                  <label class="btn btn-secondary">Trocar<input type="file" accept="image/*" hidden></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-body">
+                <button type="button" class="btn btn-ghost danger-text" id="vis-restaurar">Restaurar textos e visual originais</button>
+              </div>
+            </div>
+          </aside>
+        </div>
       </section>
 
       <!-- CONTATO -->

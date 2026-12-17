@@ -38,12 +38,17 @@
     }
     var pedido = Promise.all([
       get('projetos?ativo=eq.true&select=slug,titulo,formato,capa_url,midias,na_hero,hero_url,hero_ordem&order=ordem.asc,id.asc'),
-      get('site_novo?id=eq.1&select=email,whatsapp,instagram,linkedin').catch(function () { return []; })
+      get('site_novo?id=eq.1&select=email,whatsapp,instagram,linkedin').catch(function () { return []; }),
+      get('site_blocos?select=chave,valor').catch(function () { return null; })
     ]).then(function (r) {
+      var blocos = {};
+      var doBanco = Array.isArray(r[2]);
+      (r[2] || []).forEach(function (b) { blocos[b.chave] = b.valor; });
       var lista = r[0] || [];
-      if (!lista.length) return D;   // banco vazio: mantém a reserva
+      if (!lista.length) return Object.assign({}, D, { blocos: blocos, blocosDoBanco: doBanco });   // sem projetos: mantém a reserva
       var c = r[1] && r[1][0];
       return {
+        blocos: blocos, blocosDoBanco: doBanco,
         projetos: lista.map(function (p) {
           return { slug: p.slug, titulo: p.titulo, formato: p.formato, capa: p.capa_url,
             midias: p.midias || [], naHero: !!p.na_hero, hero: p.hero_url, heroOrdem: p.hero_ordem || 0 };
@@ -108,7 +113,7 @@
     function agendar() {
       clearTimeout(timer);
       hero.classList.remove('contando'); void hero.offsetWidth;
-      if (slides.length < 2 || pausado || reduzirMov) return;
+      if (slides.length < 2 || pausado || reduzirMov || modoEdicao) return;
       hero.classList.add('contando');
       timer = setTimeout(function () { ir(atual + 1); }, TEMPO);
     }
@@ -144,9 +149,102 @@
   }
 
   // =================================================================
+  //  TEXTOS, IMAGENS E TEMA EDITADOS NO EDITOR VISUAL (/admin)
+  // =================================================================
+  var FONTES = {
+    jakarta: "'Jakarta', system-ui, sans-serif",
+    dmsans: "'DM Sans', system-ui, sans-serif",
+    grotesk: "'Space Grotesk', system-ui, sans-serif",
+    fraunces: "'Fraunces', Georgia, serif"
+  };
+  var CORES = ['--roxo', '--lima', '--lavanda', '--lima-abertura'];
+
+  function textoHtml(v) { return esc(v).replace(/\n/g, '<br>'); }
+
+  function aplicarTexto(el, valor) {
+    if (valor == null) return;
+    el.innerHTML = textoHtml(valor);
+    if (el.hasAttribute('data-linhas')) el.__orig = el.innerHTML;
+  }
+  function aplicarImagem(chave, url) {
+    if (!url) return;
+    document.querySelectorAll('[data-editavel-img="' + chave + '"], [data-img="' + chave + '"]').forEach(function (img) { img.src = url; });
+  }
+  function aplicarTema(json) {
+    var raiz = document.documentElement.style;
+    var t = null;
+    try { t = json ? JSON.parse(json) : null; } catch (e) { t = null; }
+    var limpo = {};
+    CORES.forEach(function (k) { raiz.removeProperty(k); });
+    raiz.removeProperty('--fonte-titulo'); raiz.removeProperty('--fonte-texto');
+    if (t) {
+      CORES.forEach(function (k) { if (/^#[0-9a-f]{6}$/i.test(t[k] || '')) limpo[k] = t[k]; });
+      if (FONTES[t.fonteTitulo]) limpo['--fonte-titulo'] = FONTES[t.fonteTitulo];
+      if (FONTES[t.fonteTexto]) limpo['--fonte-texto'] = FONTES[t.fonteTexto];
+      if (limpo['--lima'] && !limpo['--lima-abertura']) limpo['--lima-abertura'] = limpo['--lima'];
+    }
+    Object.keys(limpo).forEach(function (k) { raiz.setProperty(k, limpo[k]); });
+    try {
+      if (Object.keys(limpo).length) localStorage.setItem('olivaTema', JSON.stringify(limpo));
+      else localStorage.removeItem('olivaTema');
+    } catch (e) {}
+  }
+  function aplicarBlocos(b, doBanco) {
+    if (!b) return;
+    document.querySelectorAll('[data-editavel]').forEach(function (el) {
+      var k = el.getAttribute('data-editavel');
+      if (Object.prototype.hasOwnProperty.call(b, k)) aplicarTexto(el, b[k]);
+    });
+    ['logo', 'logo_branca'].forEach(function (k) { aplicarImagem(k, b[k]); });
+    // vindo do banco, o tema sempre vale (vazio = cores e fontes originais)
+    if (doBanco || Object.prototype.hasOwnProperty.call(b, 'tema')) aplicarTema(b.tema || '');
+  }
+
+  // ---------- Modo edição: o site aberto dentro do editor do painel ----------
+  var modoEdicao = document.documentElement.classList.contains('modo-edicao');
+  function avisarPainel(msg) { if (modoEdicao) window.parent.postMessage(Object.assign({ oliva: true }, msg), location.origin); }
+
+  function ligarModoEdicao() {
+    var suportaTextoPuro = (function () { var d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only'; })();
+    document.querySelectorAll('[data-linhas]').forEach(function (el) { el.classList.add('linhas', 'visivel'); });
+    document.querySelectorAll('.sobe').forEach(function (el) { el.classList.add('visivel'); });
+    document.querySelectorAll('[data-editavel]').forEach(function (el) {
+      el.contentEditable = suportaTextoPuro ? 'plaintext-only' : 'true';
+      el.spellcheck = true;
+      el.setAttribute('aria-label', 'Texto editável');
+      el.addEventListener('paste', function (e) {
+        if (suportaTextoPuro) return;
+        e.preventDefault();
+        document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text'));
+      });
+      el.addEventListener('input', function () {
+        avisarPainel({ tipo: 'texto', chave: el.getAttribute('data-editavel'), valor: el.innerText.replace(/\n{3,}/g, '\n\n').replace(/\s+$/, '') });
+      });
+      el.addEventListener('focus', function () { avisarPainel({ tipo: 'foco', chave: el.getAttribute('data-editavel') }); });
+    });
+    // links e envio de formulário não funcionam no editor; clique em imagem pede troca
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest('[data-editavel-img]');
+      if (img) { e.preventDefault(); avisarPainel({ tipo: 'pedir-img', chave: img.getAttribute('data-editavel-img') }); return; }
+      var a = e.target.closest('a, button[type=submit]');
+      if (a && !e.target.closest('[data-editavel]')) e.preventDefault();
+      if (a && e.target.closest('[data-editavel]')) e.preventDefault();
+    }, true);
+    document.addEventListener('submit', function (e) { e.preventDefault(); }, true);
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data || !e.data.oliva) return;
+      var m = e.data;
+      if (m.tipo === 'blocos') aplicarBlocos(m.blocos);
+      if (m.tipo === 'tema') aplicarTema(m.tema);
+      if (m.tipo === 'img') aplicarImagem(m.chave, m.url);
+    });
+  }
+
+  // =================================================================
   //  DESENHA A PÁGINA COM OS DADOS
   // =================================================================
   function desenhar(dados) {
+    aplicarBlocos(dados.blocos, !!dados.blocosDoBanco);
     var projetos = dados.projetos || [];
 
     var hero = document.querySelector('[data-hero]');
@@ -204,7 +302,7 @@
   // ---------- Texto que sobe linha por linha ----------
   // Divide o texto em linhas conforme a largura da tela e anima cada linha.
   var linhasEls = Array.prototype.slice.call(document.querySelectorAll('[data-linhas]'));
-  linhasEls.forEach(function (el) { el.__orig = el.innerHTML; });
+  function guardarOriginais() { linhasEls.forEach(function (el) { if (el.__orig == null) el.__orig = el.innerHTML; }); }
 
   function quebrarLinhas(el) {
     el.innerHTML = el.__orig;
@@ -242,6 +340,8 @@
   }
 
   function prepararLinhas() {
+    if (modoEdicao) return;
+    guardarOriginais();
     linhasEls.forEach(function (el) {
       var vis = el.classList.contains('visivel');
       quebrarLinhas(el);
@@ -304,8 +404,15 @@
     else { window.addEventListener('load', sair); setTimeout(sair, 2000); }
   });
 
-  var dadosProntos = carregarDados().then(function (dados) { desenhar(dados); });
-  function iniciar() { prepararLinhas(); Promise.all([aberturaFim, dadosProntos]).then(observar); }
+  var dadosProntos = carregarDados().then(function (dados) {
+    desenhar(dados);
+    if (modoEdicao) { ligarModoEdicao(); avisarPainel({ tipo: 'pronto', blocos: dados.blocos || {} }); }
+  });
+  function iniciar() {
+    // divide as linhas só depois de os textos do banco entrarem (evita piscar o texto antigo)
+    dadosProntos.then(prepararLinhas);
+    Promise.all([aberturaFim, dadosProntos]).then(function () { if (!modoEdicao) observar(); });
+  }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(iniciar); else window.addEventListener('load', iniciar);
 
   // ---------- Formulário de contato → Supabase (tabela "mensagens") ----------

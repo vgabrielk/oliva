@@ -189,12 +189,13 @@ function openTab(name) {
   $$('.tab').forEach((t) => t.classList.toggle('hidden', t.id !== 'tab-' + name));
   if (name === 'mensagens') loadMensagens();
   if (name === 'equipe') loadEquipe();
+  if (name === 'visual') queueMicrotask(() => { if (!visCarregado) loadVisual(); });   // espera o código do editor carregar
   if (name !== 'editor') history.replaceState(null, '', '#' + name);
   window.scrollTo({ top: 0 });
 }
 $$('.nav-item[data-tab]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
 const initial = location.hash.slice(1);
-if (['projetos', 'contato', 'equipe', 'mensagens'].includes(initial)) openTab(initial);
+if (['projetos', 'visual', 'contato', 'equipe', 'mensagens'].includes(initial)) openTab(initial);
 
 // ---------------------------------------------------------------- projetos
 let projetos = [];
@@ -589,6 +590,244 @@ formCt.addEventListener('submit', async (e) => {
   loadContato();
 });
 
+
+// ---------------------------------------------------------------- editor visual
+const CORES_MARCA = [
+  { var: '--roxo', nome: 'Roxo', uso: 'Textos, botões e cortina da abertura', padrao: '#3D104B' },
+  { var: '--lima', nome: 'Verde-limão', uso: 'Fundo do contato e do Sobre', padrao: '#F3FFC0' },
+  { var: '--lavanda', nome: 'Lavanda', uso: 'Fundo de Serviços na página inicial', padrao: '#F6D7FF' },
+  { var: '--lima-abertura', nome: 'Verde da abertura', uso: 'Segunda cortina da abertura', padrao: '#EBFFAA' }
+];
+const AMOSTRAS = ['#3D104B', '#EBFFAA', '#F607FF', '#F3FFC0', '#F6D7FF', '#FFFFFF'];
+const FONTES_OPCOES = [
+  ['jakarta', 'Plus Jakarta Sans (atual)', "'Jakarta', sans-serif"],
+  ['dmsans', 'DM Sans', "'DM Sans', sans-serif"],
+  ['grotesk', 'Space Grotesk', "'Space Grotesk', sans-serif"],
+  ['fraunces', 'Fraunces (serifada)', "'Fraunces', serif"]
+];
+const IMGS_PADRAO = { logo: '/assets/oliva/logo-oliva.png', logo_branca: '/assets/oliva/logo-oliva-branca.png' };
+
+let visSalvos = {};      // o que está no banco
+let visPend = {};        // alterações ainda não salvas
+let visTema = {};        // tema em edição (objeto)
+let visCarregado = false;
+const frame = $('#vis-frame');
+let visPagina = '/';
+
+function temaDe(blocos) {
+  try { return JSON.parse(blocos.tema || '{}') || {}; } catch { return {}; }
+}
+const visValor = (k) => (k in visPend ? visPend[k] : visSalvos[k]);
+
+function visMarcar() {
+  const n = Object.keys(visPend).length;
+  $('#vis-status').textContent = n ? (n === 1 ? '1 alteração não salva' : `${n} alterações não salvas`) : 'Tudo salvo';
+  $('#vis-status').classList.toggle('sujo', !!n);
+  $('#vis-salvar').disabled = !n;
+  $('#vis-descartar').disabled = !n;
+}
+
+function enviarFrame(msg) {
+  frame.contentWindow?.postMessage({ oliva: true, ...msg }, location.origin);
+}
+
+// contraste WCAG entre duas cores hex
+function luminancia(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contraste(a, b) {
+  const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+
+function corAtual(v) {
+  const c = CORES_MARCA.find((x) => x.var === v);
+  return (visTema[v] || c.padrao).toUpperCase();
+}
+
+function renderCores() {
+  $('#vis-cores').innerHTML = CORES_MARCA.map((c) => `
+    <div class="vis-cor" data-var="${c.var}">
+      <label class="vis-cor-amostra" style="--cor:${corAtual(c.var)}">
+        <input type="color" value="${corAtual(c.var).toLowerCase()}" aria-label="${c.nome}">
+      </label>
+      <div class="vis-cor-info"><strong>${c.nome}</strong><span class="muted small">${c.uso}</span></div>
+      <input class="vis-cor-hex" value="${corAtual(c.var)}" maxlength="7" aria-label="Código da cor ${c.nome}" spellcheck="false">
+      <div class="vis-amostras">${AMOSTRAS.map((h) => `<button type="button" style="--cor:${h}" data-hex="${h}" title="${h}" aria-label="Usar ${h}"></button>`).join('')}</div>
+    </div>`).join('');
+  verificarContraste();
+}
+
+function verificarContraste() {
+  const roxo = corAtual('--roxo');
+  const ruins = ['--lima', '--lavanda'].filter((v) => contraste(roxo, corAtual(v)) < 4.5)
+    .map((v) => CORES_MARCA.find((c) => c.var === v).nome.toLowerCase());
+  const aviso = $('#vis-contraste');
+  aviso.classList.toggle('hidden', !ruins.length);
+  aviso.textContent = ruins.length ? `Atenção: o texto roxo fica difícil de ler sobre o ${ruins.join(' e o ')}. Escolha um roxo mais escuro ou um fundo mais claro.` : '';
+}
+
+function temaMudou() {
+  const limpo = {};
+  CORES_MARCA.forEach((c) => { if (visTema[c.var] && visTema[c.var].toUpperCase() !== c.padrao) limpo[c.var] = visTema[c.var].toUpperCase(); });
+  if (visTema.fonteTitulo && visTema.fonteTitulo !== 'jakarta') limpo.fonteTitulo = visTema.fonteTitulo;
+  if (visTema.fonteTexto && visTema.fonteTexto !== 'jakarta') limpo.fonteTexto = visTema.fonteTexto;
+  const json = Object.keys(limpo).length ? JSON.stringify(limpo) : '';
+  if (json === (visSalvos.tema || '')) delete visPend.tema; else visPend.tema = json;
+  enviarFrame({ tipo: 'tema', tema: json });
+  verificarContraste();
+  visMarcar();
+}
+
+function setCor(v, hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+  visTema[v] = hex.toUpperCase();
+  const box = $(`.vis-cor[data-var="${v}"]`);
+  box.querySelector('.vis-cor-amostra').style.setProperty('--cor', hex);
+  box.querySelector('input[type=color]').value = hex.toLowerCase();
+  box.querySelector('.vis-cor-hex').value = hex.toUpperCase();
+  temaMudou();
+}
+
+$('#vis-cores').addEventListener('input', (e) => {
+  const box = e.target.closest('.vis-cor');
+  if (!box) return;
+  if (e.target.type === 'color') setCor(box.dataset.var, e.target.value);
+  if (e.target.classList.contains('vis-cor-hex')) {
+    let v = e.target.value.trim();
+    if (!v.startsWith('#')) v = '#' + v;
+    if (/^#[0-9a-f]{6}$/i.test(v)) setCor(box.dataset.var, v);
+  }
+});
+$('#vis-cores').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-hex]');
+  if (b) setCor(b.closest('.vis-cor').dataset.var, b.dataset.hex);
+});
+$('#vis-cores-reset').addEventListener('click', () => {
+  CORES_MARCA.forEach((c) => { delete visTema[c.var]; });
+  renderCores();
+  temaMudou();
+});
+
+function renderFontes() {
+  ['titulo', 'texto'].forEach((q) => {
+    const sel = $(`#vis-fonte-${q}`);
+    const atual = visTema[q === 'titulo' ? 'fonteTitulo' : 'fonteTexto'] || 'jakarta';
+    sel.innerHTML = FONTES_OPCOES.map(([id, nome, css]) => `<option value="${id}" style="font-family:${css}" ${id === atual ? 'selected' : ''}>${nome}</option>`).join('');
+  });
+}
+['titulo', 'texto'].forEach((q) => $(`#vis-fonte-${q}`).addEventListener('change', (e) => {
+  visTema[q === 'titulo' ? 'fonteTitulo' : 'fonteTexto'] = e.target.value;
+  temaMudou();
+}));
+
+function renderImgs() {
+  $$('.vis-img').forEach((box) => {
+    box.querySelector('img').src = visValor(box.dataset.chave) || IMGS_PADRAO[box.dataset.chave];
+  });
+}
+async function trocarImagem(chave, file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type)) return toast('Envie uma imagem (PNG, JPG, SVG ou WebP)', true);
+  const box = $(`.vis-img[data-chave="${chave}"]`);
+  box.classList.add('enviando');
+  $('#vis-status').textContent = 'Enviando imagem…';
+  try {
+    const url = await upload(file, 'site');
+    visPend[chave] = url;
+    enviarFrame({ tipo: 'img', chave, url });
+    renderImgs();
+  } catch (err) { fail(null, err); }
+  box.classList.remove('enviando');
+  visMarcar();
+}
+$$('.vis-img input[type=file]').forEach((inp) => inp.addEventListener('change', (e) => {
+  trocarImagem(e.target.closest('.vis-img').dataset.chave, e.target.files[0]);
+  e.target.value = '';
+}));
+
+// Mensagens vindas da prévia
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data?.oliva) return;
+  const m = e.data;
+  if (m.tipo === 'pronto') {
+    // reaplica as alterações não salvas ao trocar de página
+    const textos = {};
+    Object.keys(visPend).forEach((k) => { if (k !== 'tema') textos[k] = visPend[k]; });
+    enviarFrame({ tipo: 'blocos', blocos: { ...textos, ...('tema' in visPend ? { tema: visPend.tema } : {}) } });
+    $('#vis-palco').classList.remove('carregando');
+  }
+  if (m.tipo === 'texto' && typeof m.valor === 'string' && /^[a-z0-9_.]{1,60}$/.test(m.chave)) {
+    if (m.valor === (visSalvos[m.chave] ?? null)) delete visPend[m.chave]; else visPend[m.chave] = m.valor;
+    visMarcar();
+  }
+  if (m.tipo === 'pedir-img' && IMGS_PADRAO[m.chave]) {
+    $(`.vis-img[data-chave="${m.chave}"] input[type=file]`).click();
+  }
+});
+
+function abrirPagina(pag) {
+  visPagina = pag;
+  $$('[data-pag]').forEach((b) => b.classList.toggle('active', b.dataset.pag === pag));
+  $('#vis-palco').classList.add('carregando');
+  frame.src = pag + '?editar=1';
+}
+$$('[data-pag]').forEach((b) => b.addEventListener('click', () => abrirPagina(b.dataset.pag)));
+$$('[data-tela]').forEach((b) => b.addEventListener('click', () => {
+  $$('[data-tela]').forEach((x) => x.classList.toggle('active', x === b));
+  $('#vis-palco').classList.toggle('celular', b.dataset.tela === 'celular');
+}));
+
+async function loadVisual() {
+  const { data, error } = await sb.from('site_blocos').select('chave, valor');
+  if (error) {
+    $('#vis-status').textContent = 'Não foi possível carregar';
+    return fail(null, error);
+  }
+  visSalvos = Object.fromEntries(data.map((r) => [r.chave, r.valor]));
+  visPend = {};
+  visTema = temaDe(visSalvos);
+  renderCores(); renderFontes(); renderImgs(); visMarcar();
+  abrirPagina(visPagina);
+  visCarregado = true;
+}
+
+$('#vis-descartar').addEventListener('click', () => {
+  if (!confirm('Descartar as alterações que ainda não foram salvas?')) return;
+  visPend = {};
+  visTema = temaDe(visSalvos);
+  renderCores(); renderFontes(); renderImgs(); visMarcar();
+  abrirPagina(visPagina);
+});
+
+$('#vis-salvar').addEventListener('click', async () => {
+  const btn = $('#vis-salvar');
+  const linhas = Object.entries(visPend);
+  if (!linhas.length) return;
+  busy(btn, true);
+  $('#vis-status').textContent = 'Salvando…';
+  const { error } = await sb.from('site_blocos').upsert(linhas.map(([chave, valor]) => ({ chave, valor: valor ?? '' })));
+  busy(btn, false);
+  if (error) { visMarcar(); return fail(null, error); }
+  linhas.forEach(([k, v]) => { visSalvos[k] = v; });
+  visPend = {};
+  visMarcar();
+  toast('Site atualizado. Já está no ar.');
+});
+
+$('#vis-restaurar').addEventListener('click', async () => {
+  if (!confirm('Voltar todos os textos, o logo, as cores e as fontes para o original do site?\n\nOs projetos e os contatos não mudam. Isso não pode ser desfeito.')) return;
+  const { error } = await sb.from('site_blocos').delete().neq('chave', '');
+  if (error) return fail(null, error);
+  toast('Textos e visual originais restaurados');
+  loadVisual();
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (Object.keys(visPend).length) { e.preventDefault(); e.returnValue = ''; }
+});
 
 // ---------------------------------------------------------------- mensagens
 const fmtDia = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' });
