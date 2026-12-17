@@ -18,10 +18,9 @@ window.OLIVA = {
   // ---------------------------------------------------------------
   // Projetos (grade do portfólio + página de cada projeto)
   //
-  // formato: 'banner'   → retângulo horizontal, ocupa a linha toda
-  //          'quadrado' → bloco menor; dois ficam lado a lado
-  // A grade segue a ordem desta lista. Para o padrão do layout
-  // (banner, 2 quadrados, banner, 2 quadrados...) organize assim.
+  // A grade segue a ordem desta lista. O layout da grade e o de cada
+  // página de projeto são escolhidos no painel /admin → Editar site.
+  // layout: 'empilhado' | 'colunas' | 'destaque' (página do projeto)
   //
   // capa:   imagem (ou vídeo .mp4/.webm) que aparece na grade
   // midias: retângulos empilhados na página do projeto, de cima
@@ -29,15 +28,14 @@ window.OLIVA = {
   // slug:   nome usado no link (sem espaços nem acentos)
   // naHero: true → aparece no slide do topo da página inicial
   // hero:   imagem/vídeo do slide (vazio = usa a capa)
-  // heroOrdem: ordem no slide
   // ---------------------------------------------------------------
   projetos: [
     {
       slug: 'secret-garden',
       titulo: 'Secret Garden',
-      formato: 'banner',
+      layout: 'empilhado',
       capa: '/assets/oliva/secret-garden-banner.jpg',
-      naHero: true, hero: '/assets/oliva/secret-garden-banner.jpg', heroOrdem: 2,
+      naHero: true, hero: '/assets/oliva/secret-garden-banner.jpg',
       midias: [
         '/assets/oliva/secret-garden-banner.jpg',
         '/assets/oliva/secret-garden-icones.jpg',
@@ -47,7 +45,7 @@ window.OLIVA = {
     {
       slug: 'natal',
       titulo: 'Projeto de Natal',
-      formato: 'quadrado',
+      layout: 'empilhado',
       capa: '/assets/oliva/natal-foto.jpg',
       midias: [
         '/assets/oliva/natal-foto.jpg'
@@ -56,7 +54,7 @@ window.OLIVA = {
     {
       slug: 'group',
       titulo: 'Group',
-      formato: 'quadrado',
+      layout: 'empilhado',
       capa: '/assets/oliva/group.jpg',
       midias: [
         '/assets/oliva/group.jpg'
@@ -65,9 +63,9 @@ window.OLIVA = {
     {
       slug: 'vita-lenta',
       titulo: 'Vita Lenta',
-      formato: 'banner',
+      layout: 'empilhado',
       capa: '/assets/oliva/vita-lenta-banner.jpg',
-      naHero: true, hero: '/assets/oliva/vita-lenta-banner.jpg', heroOrdem: 1,
+      naHero: true, hero: '/assets/oliva/vita-lenta-banner.jpg',
       midias: [
         '/assets/oliva/vita-lenta-1.jpg',
         '/assets/oliva/vita-lenta-2.jpg',

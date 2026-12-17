@@ -170,6 +170,10 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 /* ---------- Página de projeto: retângulos empilhados ---------- */
 .projeto-pagina { padding: clamp(24px, 3vw, 48px) var(--pad) clamp(40px, 4vw, 64px); }
 .projeto-midias { display: grid; gap: var(--gap); }
+/* layouts da página do projeto (escolhidos no editor) */
+.projeto--colunas, .projeto--destaque { grid-template-columns: 1fr 1fr; align-items: start; }
+.projeto-midias .midia-bloco.largo { grid-column: 1 / -1; }
+.projeto-vazio { padding: 80px 20px; text-align: center; border: 1.5px dashed rgba(61, 16, 75, .3); border-radius: 12px; font-size: var(--fs-small); }
 .projeto-midias img, .projeto-midias video { width: 100%; height: auto; }
 .projeto-nav a { padding: 8px 0; }
 .projeto-nav {

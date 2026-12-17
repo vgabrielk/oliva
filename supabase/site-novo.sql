@@ -93,3 +93,13 @@ select * from (values
     true, '/assets/oliva/vita-lenta-banner.jpg', 1, 4)
 ) as v(slug, titulo, formato, capa_url, midias, na_hero, hero_url, hero_ordem, ordem)
 where not exists (select 1 from public.projetos);
+
+-- ---------------------------------------------------------------------
+-- 5. Layout da página de cada projeto (editor visual)
+--    empilhado = retângulos um embaixo do outro (padrão)
+--    colunas   = duas colunas
+--    destaque  = uma imagem grande, depois duas lado a lado, e repete
+-- ---------------------------------------------------------------------
+alter table public.projetos add column if not exists layout text not null default 'empilhado';
+alter table public.projetos drop constraint if exists projetos_layout_check;
+alter table public.projetos add constraint projetos_layout_check check (layout in ('empilhado', 'colunas', 'destaque'));

@@ -62,12 +62,7 @@
       </div>
 
       <nav class="nav" aria-label="Seções">
-        <button class="nav-item active" data-tab="projetos">
-          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>
-          <span>Projetos</span>
-          <span class="nav-count" id="count-projetos"></span>
-        </button>
-        <button class="nav-item" data-tab="visual">
+        <button class="nav-item active" data-tab="visual">
           <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
           <span>Editar site</span>
         </button>
@@ -103,138 +98,19 @@
 
     <main class="main">
 
-      <!-- PROJETOS -->
-      <section class="tab" id="tab-projetos">
-        <header class="page-head">
-          <div>
-            <h1>Projetos</h1>
-            <p class="muted">Portfólio do site, na ordem em que aparecem. Marque com a estrela os que entram no slide do topo da página inicial.</p>
-          </div>
-          <div class="head-actions">
-            <button class="btn btn-primary" id="proj-novo">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              Novo projeto
-            </button>
-          </div>
-        </header>
-
-        <div class="panel" id="hero-panel">
-          <div class="panel-head">
-            <h2>Slide do topo</h2>
-            <p>Projetos que passam no banner da página inicial, nesta ordem. Use a estrela em cada projeto para incluir ou tirar.</p>
-          </div>
-          <div class="hero-lista" id="hero-lista"></div>
-        </div>
-
-        <p id="proj-msg" class="form-msg"></p>
-        <div id="proj-list" class="proj-grid"></div>
-      </section>
-
-      <!-- EDITOR DE PROJETO -->
-      <section class="tab hidden" id="tab-editor">
-        <header class="page-head">
-          <div>
-            <button type="button" class="link back" id="ed-voltar">← Voltar para projetos</button>
-            <h1 id="ed-titulo-pag">Novo projeto</h1>
-          </div>
-        </header>
-
-        <form id="form-projeto" autocomplete="off" novalidate>
-          <div class="panel">
-            <div class="panel-head"><h2>Informações</h2><p>Nome e formato do projeto na grade do portfólio.</p></div>
-            <div class="panel-body grid">
-              <div class="field col-8"><label for="ed-titulo">Nome do projeto</label><input id="ed-titulo" name="titulo" required maxlength="120"></div>
-              <div class="field col-4">
-                <label for="ed-slug">Endereço <span class="hint">site/projeto/?p=…</span></label>
-                <input id="ed-slug" name="slug" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*">
-              </div>
-              <div class="field col-12">
-                <label>Formato na grade</label>
-                <div class="formato-opcoes">
-                  <label class="formato"><input type="radio" name="formato" value="banner"><span class="formato-desenho banner"></span><span><strong>Banner</strong><small>retângulo horizontal, ocupa a linha toda</small></span></label>
-                  <label class="formato"><input type="radio" name="formato" value="quadrado" checked><span class="formato-desenho quadrado"></span><span><strong>Quadrado</strong><small>bloco menor, dois lado a lado</small></span></label>
-                </div>
-              </div>
-              <div class="field col-12">
-                <label>Visível no site</label>
-                <label class="switch"><input type="checkbox" name="ativo" checked><span></span></label>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head"><h2>Capa</h2><p>Imagem ou vídeo que aparece na grade do portfólio.</p></div>
-            <div class="panel-body">
-              <div class="arquivo" data-campo="capa_url">
-                <div class="arquivo-prev"></div>
-                <div class="arquivo-acoes">
-                  <label class="btn btn-secondary"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar arquivo<input type="file" accept="image/*,video/*" hidden></label>
-                  <input class="arquivo-url" placeholder="ou cole um link (https://…)">
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head"><h2>Slide do topo</h2><p>Coloque este projeto no banner da página inicial.</p></div>
-            <div class="panel-body grid">
-              <div class="field col-12">
-                <label class="check"><input type="checkbox" name="na_hero"> <span>Mostrar no slide do topo</span></label>
-              </div>
-              <div class="field col-12" id="ed-hero-campo">
-                <label>Imagem ou vídeo do slide <span class="hint">Horizontal e largo (ex.: 2100 × 800). Se ficar vazio, usa a capa.</span></label>
-                <div class="arquivo" data-campo="hero_url">
-                  <div class="arquivo-prev larga"></div>
-                  <div class="arquivo-acoes">
-                    <label class="btn btn-secondary"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar arquivo<input type="file" accept="image/*,video/*" hidden></label>
-                    <input class="arquivo-url" placeholder="ou cole um link (https://…)">
-                    <button type="button" class="btn btn-ghost arquivo-limpar">Usar a capa</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head"><h2>Página do projeto</h2><p>Retângulos empilhados, de cima para baixo. Faça a arte já com os textos.</p></div>
-            <div class="panel-body">
-              <div class="dropzone" id="ed-dropzone">
-                <input type="file" id="ed-upload" accept="image/*,video/*" multiple hidden>
-                <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-                <p><strong>Arraste imagens ou vídeos aqui</strong> ou <button type="button" class="link" id="ed-pick">escolha no computador</button></p>
-                <p class="muted small">Vários de uma vez · entram no fim da lista</p>
-                <div class="progress hidden" id="ed-progress"><span></span></div>
-              </div>
-              <div class="url-add">
-                <input id="ed-url" placeholder="Ou cole o link de uma imagem ou vídeo">
-                <button type="button" id="ed-url-add" class="btn btn-secondary">Adicionar</button>
-              </div>
-              <div id="ed-midias" class="pilha"></div>
-            </div>
-          </div>
-
-          <div class="savebar" id="ed-savebar">
-            <span class="savebar-status" id="ed-msg"></span>
-            <button type="button" class="btn btn-ghost danger-text" id="ed-excluir">Excluir projeto</button>
-            <span class="spacer"></span>
-            <button type="button" class="btn btn-ghost" id="ed-cancelar">Cancelar</button>
-            <button type="submit" class="btn btn-primary" id="ed-salvar">Salvar projeto</button>
-          </div>
-        </form>
-      </section>
-
       <!-- EDITOR VISUAL -->
-      <section class="tab tab-largo hidden" id="tab-visual">
+      <section class="tab tab-largo" id="tab-visual">
         <header class="page-head">
           <div>
             <h1>Editar site</h1>
-            <p class="muted">Clique em um texto da prévia para escrever por cima. Clique no logo para trocar. Cores e fontes ficam no painel ao lado.</p>
+            <p class="muted">Clique em um texto da prévia para escrever por cima, no logo para trocar, ou num projeto para editar as imagens dele.</p>
           </div>
         </header>
 
         <div class="vis-barra">
           <div class="segmented" role="tablist" aria-label="Página">
             <button class="active" data-pag="/">Início</button>
+            <button data-pag="/projetos/">Projetos</button>
             <button data-pag="/sobre/">Sobre</button>
             <button data-pag="/contato/">Contato</button>
           </div>
@@ -253,7 +129,26 @@
             <iframe id="vis-frame" title="Prévia do site para edição" src="about:blank"></iframe>
           </div>
 
-          <aside class="vis-lado" aria-label="Cores, fontes e imagens">
+          <aside class="vis-lado" aria-label="Painel de edição">
+            <!-- MODO SITE -->
+            <div id="vis-modo-site" class="vis-modo">
+            <div class="panel">
+              <div class="panel-head"><h2>Portfólio</h2><p>Layout da grade e lista de projetos. A ordem aqui é a ordem no site.</p></div>
+              <div class="panel-body">
+                <p class="vis-rotulo">Layout da grade</p>
+                <div class="layout-opcoes" role="radiogroup" aria-label="Layout da grade do portfólio" id="vis-layout-grade">
+                  <label class="layout-op"><input type="radio" name="layout-grade" value="alternado"><span class="mini mini-alternado"><i class="l"></i><i></i><i></i></span><span>Alternado</span></label>
+                  <label class="layout-op"><input type="radio" name="layout-grade" value="grade"><span class="mini mini-grade"><i></i><i></i><i></i><i></i></span><span>Grade</span></label>
+                  <label class="layout-op"><input type="radio" name="layout-grade" value="lista"><span class="mini mini-lista"><i class="l"></i><i class="l"></i></span><span>Lista</span></label>
+                </div>
+                <div class="vis-proj-cab">
+                  <p class="vis-rotulo">Projetos</p>
+                  <button type="button" class="btn btn-secondary btn-sm" id="vis-proj-novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo projeto</button>
+                </div>
+                <div id="vis-proj-lista" class="vis-proj-lista"></div>
+                <p class="muted small vis-dica">★ = aparece no slide do topo. Mudanças nesta lista são salvas na hora.</p>
+              </div>
+            </div>
             <div class="panel">
               <div class="panel-head"><h2>Cores</h2><p>Valem para o site todo.</p></div>
               <div class="panel-body vis-cores" id="vis-cores"></div>
@@ -290,6 +185,81 @@
                 <button type="button" class="btn btn-ghost danger-text" id="vis-restaurar">Restaurar textos e visual originais</button>
               </div>
             </div>
+            </div>
+
+            <!-- MODO PROJETO -->
+            <form id="vis-modo-projeto" class="vis-modo hidden" autocomplete="off" novalidate>
+              <div class="panel">
+                <div class="panel-head">
+                  <button type="button" class="link back" id="pj-voltar">← Voltar ao site</button>
+                  <h2 id="pj-cab">Novo projeto</h2>
+                </div>
+                <div class="panel-body grid">
+                  <div class="field col-12"><label for="pj-titulo">Nome do projeto</label><input id="pj-titulo" name="titulo" required maxlength="120"></div>
+                  <div class="field col-12">
+                    <label for="pj-slug">Endereço <span class="hint">site/projeto/?p=…</span></label>
+                    <input id="pj-slug" name="slug" required maxlength="80">
+                  </div>
+                  <div class="field col-12 pj-linha"><label for="pj-ativo">Visível no site</label><label class="switch"><input type="checkbox" id="pj-ativo" name="ativo" checked><span></span></label></div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head"><h2>Capa</h2><p>Aparece na grade do portfólio.</p></div>
+                <div class="panel-body">
+                  <div class="arquivo" data-campo="capa_url">
+                    <div class="arquivo-prev"></div>
+                    <div class="arquivo-acoes">
+                      <label class="btn btn-secondary"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar<input type="file" accept="image/*,video/*" hidden></label>
+                      <input class="arquivo-url" placeholder="ou cole um link (https://…)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head"><h2>Imagens da página</h2><p>Escolha o layout e a ordem das imagens.</p></div>
+                <div class="panel-body">
+                  <div class="layout-opcoes" role="radiogroup" aria-label="Layout da página do projeto" id="pj-layout">
+                  <label class="layout-op"><input type="radio" name="pj-layout" value="empilhado"><span class="mini mini-lista"><i class="l"></i><i class="l"></i></span><span>Empilhado</span></label>
+                  <label class="layout-op"><input type="radio" name="pj-layout" value="colunas"><span class="mini mini-grade"><i></i><i></i><i></i><i></i></span><span>Duas colunas</span></label>
+                  <label class="layout-op"><input type="radio" name="pj-layout" value="destaque"><span class="mini mini-alternado"><i class="l"></i><i></i><i></i></span><span>Destaque + pares</span></label>
+                </div>
+                  <div class="dropzone compacta" id="pj-dropzone">
+                    <input type="file" id="pj-upload" accept="image/*,video/*" multiple hidden>
+                    <p><strong>Arraste imagens ou vídeos</strong> ou <button type="button" class="link" id="pj-pick">escolha</button></p>
+                    <div class="progress hidden" id="pj-progress"><span></span></div>
+                  </div>
+                  <div class="url-add">
+                    <input id="pj-url" placeholder="ou cole um link">
+                    <button type="button" id="pj-url-add" class="btn btn-secondary">Adicionar</button>
+                  </div>
+                  <div id="pj-midias" class="pilha"></div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head"><h2>Slide do topo</h2></div>
+                <div class="panel-body grid">
+                  <div class="field col-12"><label class="check"><input type="checkbox" name="na_hero"> <span>Mostrar no slide da página inicial</span></label></div>
+                  <div class="field col-12" id="pj-hero-campo">
+                    <label>Imagem do slide <span class="hint">Larga (ex.: 2100 × 800). Vazio = usa a capa.</span></label>
+                    <div class="arquivo" data-campo="hero_url">
+                      <div class="arquivo-prev larga"></div>
+                      <div class="arquivo-acoes">
+                        <label class="btn btn-secondary"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar<input type="file" accept="image/*,video/*" hidden></label>
+                        <input class="arquivo-url" placeholder="ou cole um link (https://…)">
+                        <button type="button" class="btn btn-ghost arquivo-limpar">Usar a capa</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-body"><button type="button" class="btn btn-ghost danger-text" id="pj-excluir">Excluir projeto</button></div>
+              </div>
+            </form>
           </aside>
         </div>
       </section>

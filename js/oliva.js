@@ -37,7 +37,7 @@
       return fetch(base + q, { headers: h }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
     }
     var pedido = Promise.all([
-      get('projetos?ativo=eq.true&select=slug,titulo,formato,capa_url,midias,na_hero,hero_url,hero_ordem&order=ordem.asc,id.asc'),
+      get('projetos?ativo=eq.true&select=slug,titulo,capa_url,midias,na_hero,hero_url,layout&order=ordem.asc,id.asc'),
       get('site_novo?id=eq.1&select=email,whatsapp,instagram,linkedin').catch(function () { return []; }),
       get('site_blocos?select=chave,valor').catch(function () { return null; })
     ]).then(function (r) {
@@ -50,8 +50,8 @@
       return {
         blocos: blocos, blocosDoBanco: doBanco,
         projetos: lista.map(function (p) {
-          return { slug: p.slug, titulo: p.titulo, formato: p.formato, capa: p.capa_url,
-            midias: p.midias || [], naHero: !!p.na_hero, hero: p.hero_url, heroOrdem: p.hero_ordem || 0 };
+          return { slug: p.slug, titulo: p.titulo, capa: p.capa_url, layout: p.layout,
+            midias: p.midias || [], naHero: !!p.na_hero, hero: p.hero_url };
         }),
         contato: c ? { email: c.email, whatsapp: c.whatsapp, instagram: c.instagram, linkedin: c.linkedin } : D.contato
       };
@@ -66,8 +66,8 @@
   var reduzirMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function montarSlide(hero, projetos) {
-    var itens = projetos.filter(function (p) { return p.naHero; })
-      .sort(function (a, b) { return (a.heroOrdem || 0) - (b.heroOrdem || 0); });
+    // o slide segue a mesma ordem dos projetos no portfólio
+    var itens = projetos.filter(function (p) { return p.naHero; });
     if (!itens.length) itens = projetos.slice(0, 1);
     if (!itens.length) return;
 
@@ -226,6 +226,8 @@
     document.addEventListener('click', function (e) {
       var img = e.target.closest('[data-editavel-img]');
       if (img) { e.preventDefault(); avisarPainel({ tipo: 'pedir-img', chave: img.getAttribute('data-editavel-img') }); return; }
+      var card = e.target.closest('[data-projeto-slug]');
+      if (card) { e.preventDefault(); avisarPainel({ tipo: 'abrir-projeto', slug: card.getAttribute('data-projeto-slug') }); return; }
       var a = e.target.closest('a, button[type=submit]');
       if (a && !e.target.closest('[data-editavel]')) e.preventDefault();
       if (a && e.target.closest('[data-editavel]')) e.preventDefault();
@@ -234,10 +236,99 @@
     window.addEventListener('message', function (e) {
       if (e.origin !== location.origin || !e.data || !e.data.oliva) return;
       var m = e.data;
-      if (m.tipo === 'blocos') aplicarBlocos(m.blocos);
+      if (m.tipo === 'blocos') {
+        aplicarBlocos(m.blocos);
+        if (m.blocos && m.blocos['layout.grade']) desenharGrade(projetosAtuais, layoutGrade(m.blocos));
+      }
       if (m.tipo === 'tema') aplicarTema(m.tema);
       if (m.tipo === 'img') aplicarImagem(m.chave, m.url);
+      if (m.tipo === 'grade' && LAYOUTS_GRADE.indexOf(m.layout) >= 0) desenharGrade(projetosAtuais, m.layout);
+      if (m.tipo === 'projeto' && m.projeto) {
+        var alvo = document.querySelector('[data-projeto]');
+        if (alvo) desenharMidiasProjeto(alvo, m.projeto);
+      }
     });
+  }
+
+  // =================================================================
+  //  GRADE DO PORTFÓLIO — 3 layouts escolhidos no editor
+  //  alternado: banner, 2 quadrados, banner... | grade: 2 colunas | lista: 1 coluna
+  // =================================================================
+  var LAYOUTS_GRADE = ['alternado', 'grade', 'lista'];
+  var LAYOUTS_PROJETO = ['empilhado', 'colunas', 'destaque'];
+  var projetosAtuais = [];
+  function layoutGrade(b) { var v = b && b['layout.grade']; return LAYOUTS_GRADE.indexOf(v) >= 0 ? v : 'alternado'; }
+
+  function formatosGrade(n, layout) {
+    var f = [];
+    for (var i = 0; i < n; i++) {
+      if (layout === 'lista') f.push('banner');
+      else if (layout === 'grade') f.push('quadrado');
+      else f.push(i % 3 === 0 ? 'banner' : 'quadrado');
+    }
+    // no alternado, um quadrado sozinho no fim vira banner (não fica buraco)
+    if (layout === 'alternado' && n > 1 && n % 3 === 2) f[n - 1] = 'banner';
+    // na grade, se sobrar um sozinho no fim, ele ocupa a linha toda
+    if (layout === 'grade' && n % 2 === 1) f[n - 1] = 'banner';
+    return f;
+  }
+
+  function desenharGrade(projetos, layout) {
+    var f = formatosGrade(projetos.length, layout);
+    document.querySelectorAll('[data-grade-projetos]').forEach(function (grade) {
+      grade.className = 'grade-projetos grade--' + layout;
+      grade.innerHTML = projetos.map(function (p, i) {
+        return '<a class="projeto-card ' + f[i] + ' sobe' + (modoEdicao ? ' visivel' : '') + '" style="--d:' + ((i % 2) * 120) + 'ms" href="/projeto/?p=' +
+          encodeURIComponent(p.slug) + '" aria-label="' + esc(p.titulo) + '"' + (modoEdicao ? ' data-projeto-slug="' + esc(p.slug) + '"' : '') + '>' +
+          midia(p.capa, p.titulo) + '</a>';
+      }).join('');
+    });
+  }
+
+  // =================================================================
+  //  PÁGINA DE UM PROJETO — 3 layouts por projeto
+  //  empilhado: um embaixo do outro | colunas: duas colunas | destaque: 1 grande + 2 lado a lado
+  // =================================================================
+  function desenharMidiasProjeto(alvo, p) {
+    var layout = LAYOUTS_PROJETO.indexOf(p.layout) >= 0 ? p.layout : 'empilhado';
+    var meds = (p.midias && p.midias.length) ? p.midias : (p.capa ? [p.capa] : []);
+    alvo.className = 'projeto-midias projeto--' + layout;
+    if (!meds.length) {
+      alvo.innerHTML = modoEdicao ? '<p class="projeto-vazio">Adicione imagens no painel ao lado.</p>' : '';
+      return;
+    }
+    alvo.innerHTML = meds.map(function (u, i) {
+      var largo = layout === 'empilhado' || (layout === 'destaque' && i % 3 === 0) ||
+        // sobrou uma sozinha no fim: ocupa a largura toda
+        (layout === 'colunas' && i === meds.length - 1 && meds.length % 2 === 1) ||
+        (layout === 'destaque' && i === meds.length - 1 && i % 3 === 1);
+      return '<div class="sobe midia-bloco' + (largo ? ' largo' : '') + (modoEdicao ? ' visivel' : '') + '">' +
+        midia(u, (p.titulo || 'Projeto') + ' — imagem ' + (i + 1), i === 0 ? 'loading="eager" fetchpriority="high"' : '') + '</div>';
+    }).join('');
+  }
+
+  function desenharProjeto(projetos) {
+    var alvo = document.querySelector('[data-projeto]');
+    if (!alvo) return;
+    var slug = new URLSearchParams(location.search).get('p');
+    var idx = -1;
+    projetos.forEach(function (p, i) { if (p.slug === slug) idx = i; });
+    var nav = document.querySelector('[data-projeto-proximo]');
+    if (idx < 0) {
+      if (modoEdicao) { desenharMidiasProjeto(alvo, { titulo: 'Novo projeto', midias: [] }); if (nav) nav.hidden = true; return; }
+      location.replace('/projetos/');
+      return;
+    }
+    var p = projetos[idx];
+    document.title = p.titulo + ' · Oliva Design';
+    var h = document.querySelector('[data-projeto-titulo]');
+    if (h) h.textContent = p.titulo;
+    desenharMidiasProjeto(alvo, p);
+    var prox = projetos[(idx + 1) % projetos.length];
+    if (nav && prox && prox !== p) {
+      nav.href = '/projeto/?p=' + encodeURIComponent(prox.slug);
+      nav.querySelector('span').textContent = 'Próximo: ' + prox.titulo;
+    } else if (nav) { nav.remove(); }
   }
 
   // =================================================================
@@ -250,38 +341,9 @@
     var hero = document.querySelector('[data-hero]');
     if (hero) montarSlide(hero, projetos);
 
-    document.querySelectorAll('[data-grade-projetos]').forEach(function (grade) {
-      grade.innerHTML = projetos.map(function (p, i) {
-        var f = p.formato === 'banner' ? 'banner' : 'quadrado';
-        return '<a class="projeto-card ' + f + ' sobe" style="--d:' + ((i % 2) * 120) + 'ms" href="/projeto/?p=' +
-          encodeURIComponent(p.slug) + '" aria-label="' + esc(p.titulo) + '">' + midia(p.capa, p.titulo) + '</a>';
-      }).join('');
-    });
-
-    var alvo = document.querySelector('[data-projeto]');
-    if (alvo) {
-      var slug = new URLSearchParams(location.search).get('p');
-      var idx = -1;
-      projetos.forEach(function (p, i) { if (p.slug === slug) idx = i; });
-      if (idx < 0) {
-        location.replace('/projetos/');
-      } else {
-        var p = projetos[idx];
-        document.title = p.titulo + ' · Oliva Design';
-        var h = document.querySelector('[data-projeto-titulo]');
-        if (h) h.textContent = p.titulo;
-        var meds = (p.midias && p.midias.length) ? p.midias : [p.capa];
-        alvo.innerHTML = meds.map(function (u, i) {
-          return '<div class="sobe midia-bloco">' + midia(u, p.titulo + ' — imagem ' + (i + 1), i === 0 ? 'loading="eager" fetchpriority="high"' : '') + '</div>';
-        }).join('');
-        var prox = projetos[(idx + 1) % projetos.length];
-        var nav = document.querySelector('[data-projeto-proximo]');
-        if (nav && prox && prox !== p) {
-          nav.href = '/projeto/?p=' + encodeURIComponent(prox.slug);
-          nav.querySelector('span').textContent = 'Próximo: ' + prox.titulo;
-        } else if (nav) { nav.remove(); }
-      }
-    }
+    projetosAtuais = projetos;
+    desenharGrade(projetos, layoutGrade(dados.blocos));
+    desenharProjeto(projetos);
 
     C = dados.contato || C;
     document.querySelectorAll('[data-email]').forEach(function (a) {
