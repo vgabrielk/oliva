@@ -1,0 +1,364 @@
+// =====================================================================
+//  oliva.js — comportamento do site (banner, grade, projeto, animações,
+//  formulário de contato → Supabase)
+// =====================================================================
+(function () {
+  'use strict';
+  var D = window.OLIVA || { projetos: [], contato: {} };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function ehVideo(u) { return /\.(mp4|webm|mov)(\?|#|$)/i.test(String(u || '')); }
+  function midia(u, alt, extra) {
+    u = esc(u);
+    if (ehVideo(u)) return '<video src="' + u + '" autoplay muted loop playsinline ' + (extra || '') + '></video>';
+    return '<img src="' + u + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" ' + (extra || '') + '>';
+  }
+
+  // ---------- Cabeçalho com sombra ao rolar ----------
+  var header = document.querySelector('.site-header');
+  function onScroll() { if (header) header.classList.toggle('is-scrolled', window.scrollY > 10); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // =================================================================
+  //  DADOS: lê projetos e contatos do Supabase (editados no painel /admin).
+  //  Se o Supabase falhar ou demorar, usa o js/oliva-dados.js como reserva.
+  // =================================================================
+  var C = D.contato || {};
+
+  function carregarDados() {
+    var cfg = window.SUPABASE_CONFIG || {};
+    if (!cfg.url || !cfg.anonKey || !window.fetch) return Promise.resolve(D);
+    var base = cfg.url.replace(/\/+$/, '') + '/rest/v1/';
+    var h = { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey };
+    function get(q) {
+      return fetch(base + q, { headers: h }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    }
+    var pedido = Promise.all([
+      get('projetos?ativo=eq.true&select=slug,titulo,formato,capa_url,midias,na_hero,hero_url,hero_ordem&order=ordem.asc,id.asc'),
+      get('site_novo?id=eq.1&select=email,whatsapp,instagram,linkedin').catch(function () { return []; })
+    ]).then(function (r) {
+      var lista = r[0] || [];
+      if (!lista.length) return D;   // banco vazio: mantém a reserva
+      var c = r[1] && r[1][0];
+      return {
+        projetos: lista.map(function (p) {
+          return { slug: p.slug, titulo: p.titulo, formato: p.formato, capa: p.capa_url,
+            midias: p.midias || [], naHero: !!p.na_hero, hero: p.hero_url, heroOrdem: p.hero_ordem || 0 };
+        }),
+        contato: c ? { email: c.email, whatsapp: c.whatsapp, instagram: c.instagram, linkedin: c.linkedin } : D.contato
+      };
+    });
+    var limite = new Promise(function (ok) { setTimeout(function () { ok(D); }, 3500); });
+    return Promise.race([pedido, limite]).catch(function (e) { console.warn('[oliva] usando dados locais', e); return D; });
+  }
+
+  // =================================================================
+  //  SLIDE DO TOPO: projetos marcados "no topo" no painel
+  // =================================================================
+  var reduzirMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function montarSlide(hero, projetos) {
+    var itens = projetos.filter(function (p) { return p.naHero; })
+      .sort(function (a, b) { return (a.heroOrdem || 0) - (b.heroOrdem || 0); });
+    if (!itens.length) itens = projetos.slice(0, 1);
+    if (!itens.length) return;
+
+    var TEMPO = 5500;
+    hero.innerHTML =
+      '<div class="slides">' + itens.map(function (p, i) {
+        var u = p.hero || p.capa;
+        var m = ehVideo(u)
+          ? '<video class="hero-media" src="' + esc(u) + '" muted loop playsinline preload="' + (i === 0 ? 'auto' : 'metadata') + '"></video>'
+          : '<img class="hero-media" src="' + esc(u) + '" alt="" ' + (i === 0 ? 'fetchpriority="high"' : 'loading="lazy"') + '>';
+        return '<a class="slide' + (i === 0 ? ' ativo' : '') + '" href="/projeto/?p=' + encodeURIComponent(p.slug) + '"' +
+          ' aria-label="Projeto ' + (i + 1) + ' de ' + itens.length + ': ' + esc(p.titulo) + '"' +
+          (i === 0 ? '' : ' aria-hidden="true" tabindex="-1"') + '>' + m + '</a>';
+      }).join('') + '</div>' +
+      (itens.length > 1
+        ? '<div class="slide-controles">' +
+            '<div class="slide-pontos">' + itens.map(function (p, i) {
+              return '<button type="button" class="slide-ponto' + (i === 0 ? ' ativo' : '') + '" data-i="' + i + '" aria-label="Ver ' + esc(p.titulo) + '"' +
+                (i === 0 ? ' aria-current="true"' : '') + '><span></span></button>';
+            }).join('') + '</div>' +
+          '</div>'
+        : '');
+    hero.style.setProperty('--slide-tempo', TEMPO + 'ms');
+
+    var slides = hero.querySelectorAll('.slide');
+    var pontos = hero.querySelectorAll('.slide-ponto');
+    var atual = 0, timer = null, pausado = false;
+
+    function tocarVideo(i) {
+      slides.forEach(function (s, j) {
+        var v = s.querySelector('video'); if (!v) return;
+        if (j === i) { v.muted = true; v.play && v.play().catch(function () {}); } else { v.pause && v.pause(); }
+      });
+    }
+    function ir(i) {
+      i = (i + slides.length) % slides.length;
+      if (i === atual) return;
+      slides[atual].classList.remove('ativo'); slides[atual].setAttribute('aria-hidden', 'true'); slides[atual].tabIndex = -1;
+      slides[i].classList.add('ativo'); slides[i].removeAttribute('aria-hidden'); slides[i].removeAttribute('tabindex');
+      pontos.forEach(function (p, j) { p.classList.toggle('ativo', j === i); if (j === i) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
+      atual = i; tocarVideo(i); agendar();
+    }
+    function agendar() {
+      clearTimeout(timer);
+      hero.classList.remove('contando'); void hero.offsetWidth;
+      if (slides.length < 2 || pausado || reduzirMov) return;
+      hero.classList.add('contando');
+      timer = setTimeout(function () { ir(atual + 1); }, TEMPO);
+    }
+    function pausar(on) { pausado = on; hero.classList.toggle('pausado', on); if (on) { clearTimeout(timer); hero.classList.remove('contando'); } else agendar(); }
+
+    hero.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      e.preventDefault();
+      if (b.dataset.dir) ir(atual + Number(b.dataset.dir)); else ir(Number(b.dataset.i));
+    });
+    hero.addEventListener('mouseenter', function () { pausar(true); });
+    hero.addEventListener('mouseleave', function () { pausar(false); });
+    hero.addEventListener('focusin', function () { pausar(true); });
+    hero.addEventListener('focusout', function (e) { if (!hero.contains(e.relatedTarget)) pausar(false); });
+    hero.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { ir(atual + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { ir(atual - 1); e.preventDefault(); }
+    });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else if (!pausado) agendar(); });
+    // arrastar no celular
+    var x0 = null, y0 = null;
+    hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    hero.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) ir(atual + (dx < 0 ? 1 : -1));
+      x0 = null;
+    }, { passive: true });
+
+    tocarVideo(0);
+    // o tempo só começa a contar depois da abertura
+    aberturaFim.then(agendar);
+  }
+
+  // =================================================================
+  //  DESENHA A PÁGINA COM OS DADOS
+  // =================================================================
+  function desenhar(dados) {
+    var projetos = dados.projetos || [];
+
+    var hero = document.querySelector('[data-hero]');
+    if (hero) montarSlide(hero, projetos);
+
+    document.querySelectorAll('[data-grade-projetos]').forEach(function (grade) {
+      grade.innerHTML = projetos.map(function (p, i) {
+        var f = p.formato === 'banner' ? 'banner' : 'quadrado';
+        return '<a class="projeto-card ' + f + ' sobe" style="--d:' + ((i % 2) * 120) + 'ms" href="/projeto/?p=' +
+          encodeURIComponent(p.slug) + '" aria-label="' + esc(p.titulo) + '">' + midia(p.capa, p.titulo) + '</a>';
+      }).join('');
+    });
+
+    var alvo = document.querySelector('[data-projeto]');
+    if (alvo) {
+      var slug = new URLSearchParams(location.search).get('p');
+      var idx = -1;
+      projetos.forEach(function (p, i) { if (p.slug === slug) idx = i; });
+      if (idx < 0) {
+        location.replace('/projetos/');
+      } else {
+        var p = projetos[idx];
+        document.title = p.titulo + ' · Oliva Design';
+        var h = document.querySelector('[data-projeto-titulo]');
+        if (h) h.textContent = p.titulo;
+        var meds = (p.midias && p.midias.length) ? p.midias : [p.capa];
+        alvo.innerHTML = meds.map(function (u, i) {
+          return '<div class="sobe midia-bloco">' + midia(u, p.titulo + ' — imagem ' + (i + 1), i === 0 ? 'loading="eager" fetchpriority="high"' : '') + '</div>';
+        }).join('');
+        var prox = projetos[(idx + 1) % projetos.length];
+        var nav = document.querySelector('[data-projeto-proximo]');
+        if (nav && prox && prox !== p) {
+          nav.href = '/projeto/?p=' + encodeURIComponent(prox.slug);
+          nav.querySelector('span').textContent = 'Próximo: ' + prox.titulo;
+        } else if (nav) { nav.remove(); }
+      }
+    }
+
+    C = dados.contato || C;
+    document.querySelectorAll('[data-email]').forEach(function (a) {
+      if (!C.email) return; a.href = 'mailto:' + C.email; a.textContent = C.email;
+    });
+    var links = {
+      whatsapp: C.whatsapp ? 'https://wa.me/' + String(C.whatsapp).replace(/\D/g, '') : '',
+      instagram: C.instagram, linkedin: C.linkedin
+    };
+    Object.keys(links).forEach(function (k) {
+      document.querySelectorAll('[data-rede="' + k + '"]').forEach(function (a) {
+        var li = a.closest('li');
+        if (links[k]) { a.href = links[k]; li.hidden = false; } else { li.hidden = true; }
+      });
+    });
+  }
+
+  // ---------- Texto que sobe linha por linha ----------
+  // Divide o texto em linhas conforme a largura da tela e anima cada linha.
+  var linhasEls = Array.prototype.slice.call(document.querySelectorAll('[data-linhas]'));
+  linhasEls.forEach(function (el) { el.__orig = el.innerHTML; });
+
+  function quebrarLinhas(el) {
+    el.innerHTML = el.__orig;
+    // envolve cada palavra (sem perder <br>)
+    var palavras = [];
+    (function walk(n) {
+      Array.prototype.slice.call(n.childNodes).forEach(function (c) {
+        if (c.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach(function (t) {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(' ')); return; }
+            var s = document.createElement('span'); s.textContent = t; s.style.display = 'inline-block';
+            palavras.push(s); frag.appendChild(s);
+          });
+          n.replaceChild(frag, c);
+        } else if (c.nodeType === 1 && c.tagName === 'BR') {
+          // mantém a quebra real durante a medição; o marcador só separa os grupos
+          var m = document.createElement('span'); m.dataset.br = '1'; palavras.push(m); n.insertBefore(m, c);
+        } else if (c.nodeType === 1) { walk(c); }
+      });
+    })(el);
+    // agrupa por linha (posição vertical)
+    var grupos = [], topo = null, atual = null;
+    palavras.forEach(function (s) {
+      if (s.dataset.br) { atual = null; topo = null; return; }
+      var t = s.offsetTop;
+      if (atual === null || Math.abs(t - topo) > 3) { atual = []; grupos.push(atual); topo = t; }
+      atual.push(s.textContent);
+    });
+    el.innerHTML = grupos.map(function (g, i) {
+      return '<span class="linha"><span class="linha-int" style="--i:' + i + '">' + esc(g.join(' ')) + '</span></span>';
+    }).join('');
+    el.classList.add('linhas');
+  }
+
+  function prepararLinhas() {
+    linhasEls.forEach(function (el) {
+      var vis = el.classList.contains('visivel');
+      quebrarLinhas(el);
+      if (vis) el.classList.add('visivel');
+    });
+  }
+
+  var larguraAnterior = window.innerWidth, tmr;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === larguraAnterior) return;
+    larguraAnterior = window.innerWidth;
+    clearTimeout(tmr); tmr = setTimeout(prepararLinhas, 200);
+  });
+
+  // ---------- Observador de entrada na tela ----------
+  function observar() {
+    var els = document.querySelectorAll('[data-linhas], .sobe');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('visivel'); }); return; }
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+    els.forEach(function (e) { io.observe(e); });
+  }
+
+  // ---------- Abertura (cortinas) ----------
+  // Só roda na primeira página aberta da visita. As animações da página
+  // começam quando a cortina verde sobe (1,5s depois do início da saída).
+  var html = document.documentElement;
+  var comAbertura = html.classList.contains('com-abertura');
+  var aberturaFim = new Promise(function (resolve) {
+    var reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!comAbertura || reduzir) { html.classList.remove('com-abertura'); document.body.dataset.load = 'done'; resolve(); return; }
+    var foi = false;
+    function sair() {
+      if (foi) return; foi = true;
+      setTimeout(function () {
+        document.body.dataset.load = 'first-leaving';
+        setTimeout(resolve, 1500);                 // cortina verde começa a subir
+        setTimeout(function () {                   // fim da subida
+          document.body.dataset.load = 'done';
+        }, 2400);
+      }, 250);
+    }
+    if (document.readyState === 'complete') sair();
+    else { window.addEventListener('load', sair); setTimeout(sair, 2000); }
+  });
+
+  var dadosProntos = carregarDados().then(function (dados) { desenhar(dados); });
+  function iniciar() { prepararLinhas(); Promise.all([aberturaFim, dadosProntos]).then(observar); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(iniciar); else window.addEventListener('load', iniciar);
+
+  // ---------- Formulário de contato → Supabase (tabela "mensagens") ----------
+  document.querySelectorAll('[data-form-contato]').forEach(function (form) {
+    var btn = form.querySelector('button[type="submit"]');
+    // Mensagem cresce conforme a pessoa escreve
+    var ta = form.querySelector('textarea');
+    if (ta) ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; });
+    // tira o aviso de erro assim que o campo é corrigido
+    form.addEventListener('input', function (ev) {
+      var c = ev.target;
+      if (c.getAttribute('aria-invalid') === 'true' && c.value.trim()) {
+        c.removeAttribute('aria-invalid'); c.removeAttribute('aria-describedby');
+        var m = c.parentNode.querySelector('.erro-campo'); if (m) m.remove();
+      }
+    });
+    var ret = form.querySelector('.form-retorno');
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var fd = new FormData(form);
+      var dados = {
+        nome: String(fd.get('nome') || '').trim().slice(0, 200),
+        email: String(fd.get('email') || '').trim().slice(0, 200),
+        telefone: String(fd.get('telefone') || '').trim().slice(0, 50),
+        mensagem: String(fd.get('mensagem') || '').trim().slice(0, 5000)
+      };
+      // validação por campo: marca o campo, diz o que falta e leva o cursor até ele
+      form.querySelectorAll('.erro-campo').forEach(function (e) { e.remove(); });
+      form.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); e.removeAttribute('aria-describedby'); });
+      var erros = [];
+      if (!dados.nome) erros.push(['nome', 'Escreva seu nome.']);
+      if (!dados.email) erros.push(['email', 'Escreva seu e-mail.']);
+      else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(dados.email)) erros.push(['email', 'Confira o e-mail: falta o @ ou o domínio.']);
+      if (!dados.mensagem) erros.push(['mensagem', 'Escreva sua mensagem.']);
+      if (erros.length) {
+        erros.forEach(function (e) {
+          var campo = form.elements[e[0]];
+          var msg = document.createElement('p');
+          msg.className = 'erro-campo'; msg.id = 'erro-' + e[0]; msg.textContent = e[1];
+          campo.setAttribute('aria-invalid', 'true'); campo.setAttribute('aria-describedby', msg.id);
+          campo.parentNode.appendChild(msg);
+        });
+        form.elements[erros[0][0]].focus();
+        ret.textContent = '';
+        return;
+      }
+      var cfg = window.SUPABASE_CONFIG || {};
+      if (!cfg.url || !cfg.anonKey) {
+        // Sem Supabase: abre o e-mail com a mensagem pronta
+        location.href = 'mailto:' + (C.email || '') + '?subject=' + encodeURIComponent('Contato pelo site — ' + dados.nome) +
+          '&body=' + encodeURIComponent(dados.mensagem + '\n\n' + dados.nome + '\n' + dados.email + '\n' + dados.telefone);
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Enviando...'; ret.textContent = '';
+      fetch(cfg.url.replace(/\/+$/, '') + '/rest/v1/mensagens', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal', apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey },
+        body: JSON.stringify(dados)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        form.reset(); if (ta) ta.style.height = ''; btn.textContent = 'Enviado!'; ret.textContent = 'Obrigada! Respondo em breve.';
+        setTimeout(function () { btn.disabled = false; btn.textContent = 'Enviar'; }, 4000);
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = 'Enviar';
+        ret.textContent = 'Não foi possível enviar agora. Escreva para ' + (C.email || 'o e-mail ao lado') + '.';
+      });
+    });
+  });
+})();

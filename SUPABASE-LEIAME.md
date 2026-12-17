@@ -45,3 +45,25 @@ No `index.html` só entraram 2 linhas (`supabase-config.js` e `cms.js`). Se o Su
 - Teste o site por um servidor (ex.: `python -m http.server 8420` na pasta e abra `http://localhost:8420`). Abrir o `index.html` direto pelo arquivo não funciona com o painel.
 - O plano gratuito do Supabase tem 1 GB de Storage. Para muitos vídeos pesados, prefira links externos (como os atuais) ou comprima os arquivos antes.
 - Projetos gratuitos pausam depois de 7 dias sem nenhum acesso. Com o site no ar recebendo visitas, isso não acontece.
+
+---
+
+## Site novo (dezembro/2026)
+
+O site novo (páginas Início, Projetos, Sobre, Contato e a página de cada projeto) lê do Supabase:
+
+| Tabela | O que guarda |
+|---|---|
+| `projetos` | Cada projeto: nome, endereço (slug), formato (banner/quadrado), capa, imagens da página, se aparece no **slide do topo** e em que ordem, visível ou não. |
+| `site_novo` | E-mail, WhatsApp, Instagram e LinkedIn do rodapé. |
+
+Estrutura em `supabase/site-novo.sql`. As tabelas antigas (`site_conteudo`, `midias`, `redes_sociais`) não foram mexidas.
+
+**No painel /admin:**
+- **Projetos**: criar, editar, reordenar, ocultar e excluir projetos. A estrela ★ coloca o projeto no slide do topo da página inicial (pode marcar vários). A ordem do slide é ajustada no quadro "Slide do topo".
+- **Contato e redes**: e-mail, WhatsApp, Instagram, LinkedIn. Campo vazio esconde o link.
+- **Equipe** e **Mensagens**: iguais a antes.
+
+Se o Supabase estiver fora do ar ou sem projetos, o site usa `js/oliva-dados.js` como reserva.
+
+**Backup do painel antigo:** pasta `backup-painel-antigo-2026-12-17/` (painel, scripts, SQL e os dados das tabelas antigas em JSON). A página antiga continua em `index-antigo.html`.

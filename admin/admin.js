@@ -40,7 +40,9 @@ const I = {
   check: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
   copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
   users: '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>',
-  mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
+  mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>'
 };
 
 // ---------------------------------------------------------------- utils
@@ -109,9 +111,8 @@ async function boot() {
   $('#user-email').textContent = email;
   $('#user-avatar').textContent = email.charAt(0);
   show('view-app');
-  loadConteudo();
-  loadMidias();
-  loadRedes();
+  loadProjetos();
+  loadContato();
   loadMensagens();
   loadEquipe();
   if (tinhaConvite) toast('Bem-vindo à equipe!');
@@ -183,301 +184,411 @@ $('#logout').addEventListener('click', async () => {
 
 // ---------------------------------------------------------------- navegação
 function openTab(name) {
-  $$('.nav-item[data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
+  const navName = name === 'editor' ? 'projetos' : name;
+  $$('.nav-item[data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === navName));
   $$('.tab').forEach((t) => t.classList.toggle('hidden', t.id !== 'tab-' + name));
   if (name === 'mensagens') loadMensagens();
   if (name === 'equipe') loadEquipe();
-  history.replaceState(null, '', '#' + name);
+  if (name !== 'editor') history.replaceState(null, '', '#' + name);
   window.scrollTo({ top: 0 });
 }
 $$('.nav-item[data-tab]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.tab)));
 const initial = location.hash.slice(1);
-if (['conteudo', 'midias', 'redes', 'equipe', 'mensagens'].includes(initial)) openTab(initial);
+if (['projetos', 'contato', 'equipe', 'mensagens'].includes(initial)) openTab(initial);
 
-// ---------------------------------------------------------------- conteúdo
-const formC = $('#form-conteudo');
-const savebar = $('#savebar');
-const FIELDS = ['titulo', 'numero', 'servicos', 'bio', 'hero_video_url', 'titulo_rodape', 'data_rodape', 'frase',
-  'email', 'whatsapp_numero', 'whatsapp_exibicao', 'endereco', 'designer', 'estudio', 'copyright'];
-let conteudoSalvo = {};
+// ---------------------------------------------------------------- projetos
+let projetos = [];
 
-function setSaveState(state, text) {
-  savebar.classList.toggle('dirty', state === 'dirty');
-  savebar.classList.toggle('err', state === 'err');
-  $('#conteudo-msg').textContent = text;
+function thumb(url, cls = '') {
+  if (!url) return `<div class="thumb-vazia ${cls}">${I.image}</div>`;
+  return isVideoUrl(url)
+    ? `<video class="${cls}" src="${esc(url)}#t=0.5" muted preload="metadata" playsinline></video>`
+    : `<img class="${cls}" src="${esc(url)}" alt="" loading="lazy">`;
 }
-function fillConteudo(c) {
-  FIELDS.forEach((k) => {
-    const el = formC.elements[k];
-    if (el) el.value = k === 'servicos' ? (c.servicos || []).join('\n') : (c[k] ?? '');
-  });
-  renderHeroPreview();
-  setSaveState('saved', 'Tudo salvo');
-}
-function renderHeroPreview() {
-  const url = formC.elements.hero_video_url.value.trim();
-  const box = $('#hero-preview');
-  if (!url) { box.innerHTML = ''; return; }
-  const src = /^https?:\/\//i.test(url) ? url : '/' + url.replace(/^\/+/, '');
-  if (box.dataset.src === src) return;
-  box.dataset.src = src;
-  box.innerHTML = `<video src="${esc(src)}" muted loop autoplay playsinline></video>`;
+function slugTitulo(t) {
+  return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 }
 
-async function loadConteudo() {
-  const { data, error } = await sb.from('site_conteudo').select('*').eq('id', 1).maybeSingle();
-  if (error) return fail(null, error);
-  conteudoSalvo = data || {};
-  fillConteudo(conteudoSalvo);
-}
-
-formC.addEventListener('input', () => setSaveState('dirty', 'Alterações não salvas'));
-formC.elements.hero_video_url.addEventListener('change', renderHeroPreview);
-$('#conteudo-reset').addEventListener('click', () => fillConteudo(conteudoSalvo));
-
-formC.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = $('#conteudo-save');
-  const row = { id: 1 };
-  FIELDS.forEach((k) => {
-    const v = formC.elements[k].value;
-    row[k] = k === 'servicos' ? v.split('\n').map((s) => s.trim()).filter(Boolean) : v.trim();
-  });
-  row.whatsapp_numero = row.whatsapp_numero.replace(/\D/g, '');
-  busy(btn, true);
-  setSaveState('dirty', 'Salvando…');
-  const { data, error } = await sb.from('site_conteudo').upsert(row).select().single();
-  busy(btn, false);
-  if (error) { setSaveState('err', 'Não foi possível salvar'); return fail(null, error); }
-  conteudoSalvo = data;
-  fillConteudo(data);
-  toast('Conteúdo salvo');
-});
-
-$('#hero-upload').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  setSaveState('dirty', 'Enviando vídeo…');
-  try {
-    formC.elements.hero_video_url.value = await upload(file, 'hero');
-    renderHeroPreview();
-    setSaveState('dirty', 'Vídeo enviado — salve para publicar');
-  } catch (err) { setSaveState('err', 'Falha no envio'); fail(null, err); }
-  e.target.value = '';
-});
-
-// ---------------------------------------------------------------- mídias
-let midias = [];
-
-async function loadMidias() {
-  const { data, error } = await sb.from('midias').select('*').order('ordem').order('id');
-  if (error) return fail($('#midia-msg'), error);
-  midias = data;
-  renderMidias();
-}
-
-function renderMidias() {
-  const list = $('#midias-list');
-  $('#count-midias').textContent = midias.length || '';
-  if (!midias.length) {
-    list.innerHTML = `<div class="empty">${I.image}<strong>Nenhuma mídia ainda</strong>Envie arquivos ou cole um link acima.</div>`;
+async function loadProjetos() {
+  const { data, error } = await sb.from('projetos').select('*').order('ordem').order('id');
+  if (error) {
+    $('#proj-list').innerHTML = `<div class="empty">${I.x}<strong>Não foi possível carregar os projetos</strong>${esc(error.message)}</div>`;
     return;
   }
-  list.innerHTML = midias.map((m, i) => `
-    <article class="m-card ${m.ativo ? '' : 'off'}" data-id="${m.id}">
-      <div class="m-thumb">
-        ${m.tipo === 'video'
-          ? `<video src="${esc(m.url)}#t=0.5" muted preload="metadata" playsinline></video>`
-          : `<img src="${esc(m.url)}" alt="" loading="lazy">`}
-        <span class="m-pos">${i + 1}</span>
-        <span class="m-type">${m.tipo === 'video' ? I.video + 'Vídeo' : I.image + 'Imagem'}</span>
-        ${m.ativo ? '' : '<span class="m-hidden">Oculta</span>'}
-      </div>
-      <div class="m-body">
-        <input value="${esc(m.alt)}" placeholder="Descrição" data-act="alt" title="Descrição (texto alternativo)">
-        <div class="m-actions">
-          <button class="icon-btn" data-act="up" ${i === 0 ? 'disabled' : ''} title="Mover para cima" aria-label="Mover para cima">${I.up}</button>
-          <button class="icon-btn" data-act="down" ${i === midias.length - 1 ? 'disabled' : ''} title="Mover para baixo" aria-label="Mover para baixo">${I.down}</button>
-          <button class="icon-btn" data-act="toggle" title="${m.ativo ? 'Ocultar do site' : 'Mostrar no site'}" aria-label="${m.ativo ? 'Ocultar' : 'Mostrar'}">${m.ativo ? I.eye : I.eyeOff}</button>
-          <button class="icon-btn danger" data-act="del" title="Excluir" aria-label="Excluir">${I.trash}</button>
-        </div>
-      </div>
-    </article>`).join('');
-  // Pré-visualização dos vídeos ao passar o mouse
-  $$('.m-thumb video', list).forEach((v) => {
-    const card = v.closest('.m-card');
-    card.addEventListener('mouseenter', () => v.play().catch(() => {}));
-    card.addEventListener('mouseleave', () => { v.pause(); });
-  });
+  projetos = data;
+  renderProjetos();
 }
 
-async function saveOrder() {
-  const changed = midias.map((m, i) => ({ m, ordem: i + 1 })).filter(({ m, ordem }) => m.ordem !== ordem);
-  for (const { m, ordem } of changed) {
-    const { error } = await sb.from('midias').update({ ordem }).eq('id', m.id);
+function renderProjetos() {
+  $('#count-projetos').textContent = projetos.length || '';
+  const list = $('#proj-list');
+  if (!projetos.length) {
+    list.innerHTML = `<div class="empty">${I.image}<strong>Nenhum projeto ainda</strong>Clique em "Novo projeto" para começar.</div>`;
+  } else {
+    list.innerHTML = projetos.map((p, i) => `
+      <article class="p-card ${p.ativo ? '' : 'off'}" data-id="${p.id}">
+        <button type="button" class="p-thumb ${p.formato}" data-act="edit" aria-label="Editar ${esc(p.titulo)}">
+          ${thumb(p.capa_url)}
+          <span class="m-pos">${i + 1}</span>
+          ${p.ativo ? '' : '<span class="m-hidden">Oculto</span>'}
+        </button>
+        <div class="p-body">
+          <div class="p-info">
+            <strong>${esc(p.titulo)}</strong>
+            <span class="muted small">${p.formato === 'banner' ? 'Banner' : 'Quadrado'} · ${(p.midias || []).length} ${(p.midias || []).length === 1 ? 'imagem' : 'imagens'} na página</span>
+          </div>
+          <div class="m-actions">
+            <button class="icon-btn estrela ${p.na_hero ? 'on' : ''}" data-act="hero" aria-pressed="${p.na_hero}" title="${p.na_hero ? 'Tirar do slide do topo' : 'Colocar no slide do topo'}" aria-label="${p.na_hero ? 'Tirar do slide do topo' : 'Colocar no slide do topo'}">${I.star}</button>
+            <button class="icon-btn" data-act="up" ${i === 0 ? 'disabled' : ''} title="Mover para cima" aria-label="Mover para cima">${I.up}</button>
+            <button class="icon-btn" data-act="down" ${i === projetos.length - 1 ? 'disabled' : ''} title="Mover para baixo" aria-label="Mover para baixo">${I.down}</button>
+            <button class="icon-btn" data-act="toggle" title="${p.ativo ? 'Ocultar do site' : 'Mostrar no site'}" aria-label="${p.ativo ? 'Ocultar do site' : 'Mostrar no site'}">${p.ativo ? I.eye : I.eyeOff}</button>
+            <button class="icon-btn" data-act="edit" title="Editar" aria-label="Editar">${I.edit}</button>
+          </div>
+        </div>
+      </article>`).join('');
+  }
+  renderHeroLista();
+}
+
+function heroItens() {
+  return projetos.filter((p) => p.na_hero).sort((a, b) => a.hero_ordem - b.hero_ordem || a.ordem - b.ordem);
+}
+
+function renderHeroLista() {
+  const itens = heroItens();
+  const box = $('#hero-lista');
+  if (!itens.length) {
+    box.innerHTML = `<p class="hero-vazio muted">Nenhum projeto no slide. O site mostra o primeiro projeto da lista. Clique na ${I.star} de um projeto para incluir.</p>`;
+    return;
+  }
+  box.innerHTML = itens.map((p, i) => `
+    <div class="h-item ${p.ativo ? '' : 'off'}" data-id="${p.id}">
+      <span class="h-pos">${i + 1}</span>
+      <div class="h-thumb">${thumb(p.hero_url || p.capa_url)}</div>
+      <div class="h-info"><strong>${esc(p.titulo)}</strong>${p.ativo ? '' : '<span class="muted small">oculto no site, não aparece</span>'}${p.hero_url ? '' : '<span class="muted small">usando a capa</span>'}</div>
+      <button class="icon-btn" data-hact="up" ${i === 0 ? 'disabled' : ''} aria-label="Subir no slide">${I.up}</button>
+      <button class="icon-btn" data-hact="down" ${i === itens.length - 1 ? 'disabled' : ''} aria-label="Descer no slide">${I.down}</button>
+      <button class="icon-btn" data-hact="out" title="Tirar do slide" aria-label="Tirar do slide">${I.x}</button>
+    </div>`).join('');
+}
+
+async function salvarOrdemProjetos() {
+  const mud = projetos.map((p, i) => ({ p, ordem: i + 1 })).filter(({ p, ordem }) => p.ordem !== ordem);
+  for (const { p, ordem } of mud) {
+    const { error } = await sb.from('projetos').update({ ordem }).eq('id', p.id);
     if (error) throw error;
-    m.ordem = ordem;
+    p.ordem = ordem;
   }
 }
-
-$('#midias-list').addEventListener('click', async (e) => {
-  const btn = e.target.closest('button[data-act]');
-  if (!btn) return;
-  const id = Number(btn.closest('.m-card').dataset.id);
-  const i = midias.findIndex((m) => m.id === id);
-  const m = midias[i];
-  try {
-    if (btn.dataset.act === 'up' || btn.dataset.act === 'down') {
-      const j = btn.dataset.act === 'up' ? i - 1 : i + 1;
-      [midias[i], midias[j]] = [midias[j], midias[i]];
-      renderMidias();
-      await saveOrder();
-      toast('Ordem atualizada');
-    } else if (btn.dataset.act === 'toggle') {
-      const { error } = await sb.from('midias').update({ ativo: !m.ativo }).eq('id', id);
-      if (error) throw error;
-      m.ativo = !m.ativo;
-      renderMidias();
-      toast(m.ativo ? 'Mídia visível no site' : 'Mídia oculta do site');
-    } else if (btn.dataset.act === 'del') {
-      if (!confirm('Excluir esta mídia do site? Isso não pode ser desfeito.')) return;
-      const { error } = await sb.from('midias').delete().eq('id', id);
-      if (error) throw error;
-      const marker = `/storage/v1/object/public/${BUCKET}/`;
-      const pos = m.url.indexOf(marker);
-      if (pos > -1) await sb.storage.from(BUCKET).remove([decodeURIComponent(m.url.slice(pos + marker.length))]);
-      midias.splice(i, 1);
-      renderMidias();
-      await saveOrder();
-      toast('Mídia excluída');
-    }
-  } catch (err) { fail($('#midia-msg'), err); loadMidias(); }
-});
-
-$('#midias-list').addEventListener('change', async (e) => {
-  if (e.target.dataset.act !== 'alt') return;
-  const id = Number(e.target.closest('.m-card').dataset.id);
-  const alt = e.target.value.trim();
-  const { error } = await sb.from('midias').update({ alt }).eq('id', id);
-  if (error) return fail($('#midia-msg'), error);
-  const m = midias.find((x) => x.id === id);
-  if (m) m.alt = alt;
-  toast('Descrição salva');
-});
-$('#midias-list').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && e.target.dataset.act === 'alt') e.target.blur();
-});
-
-async function addMidia(tipo, url, alt = '') {
-  const ordem = midias.reduce((mx, m) => Math.max(mx, m.ordem), 0) + 1;
-  const { data, error } = await sb.from('midias').insert({ tipo, url, alt, ordem }).select().single();
+async function salvarOrdemHero(itens) {
+  for (const [i, p] of itens.entries()) {
+    if (p.hero_ordem === i + 1) continue;
+    const { error } = await sb.from('projetos').update({ hero_ordem: i + 1 }).eq('id', p.id);
+    if (error) throw error;
+    p.hero_ordem = i + 1;
+  }
+}
+async function definirHero(p, on) {
+  const hero_ordem = on ? heroItens().reduce((mx, x) => Math.max(mx, x.hero_ordem), 0) + 1 : 0;
+  const { error } = await sb.from('projetos').update({ na_hero: on, hero_ordem }).eq('id', p.id);
   if (error) throw error;
-  midias.push(data);
+  p.na_hero = on; p.hero_ordem = hero_ordem;
 }
 
-async function uploadFiles(files) {
+$('#proj-list').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const id = Number(btn.closest('.p-card').dataset.id);
+  const i = projetos.findIndex((p) => p.id === id);
+  const p = projetos[i];
+  try {
+    if (btn.dataset.act === 'edit') return abrirEditor(p);
+    if (btn.dataset.act === 'up' || btn.dataset.act === 'down') {
+      const j = btn.dataset.act === 'up' ? i - 1 : i + 1;
+      [projetos[i], projetos[j]] = [projetos[j], projetos[i]];
+      renderProjetos();
+      await salvarOrdemProjetos();
+      toast('Ordem atualizada');
+    } else if (btn.dataset.act === 'toggle') {
+      const { error } = await sb.from('projetos').update({ ativo: !p.ativo }).eq('id', id);
+      if (error) throw error;
+      p.ativo = !p.ativo;
+      renderProjetos();
+      toast(p.ativo ? 'Projeto visível no site' : 'Projeto oculto do site');
+    } else if (btn.dataset.act === 'hero') {
+      await definirHero(p, !p.na_hero);
+      await salvarOrdemHero(heroItens());
+      renderProjetos();
+      toast(p.na_hero ? 'Incluído no slide do topo' : 'Retirado do slide do topo');
+    }
+  } catch (err) { fail($('#proj-msg'), err); loadProjetos(); }
+});
+
+$('#hero-lista').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-hact]');
+  if (!btn) return;
+  const itens = heroItens();
+  const i = itens.findIndex((p) => p.id === Number(btn.closest('.h-item').dataset.id));
+  try {
+    if (btn.dataset.hact === 'out') {
+      await definirHero(itens[i], false);
+      itens.splice(i, 1);
+      toast('Retirado do slide do topo');
+    } else {
+      const j = btn.dataset.hact === 'up' ? i - 1 : i + 1;
+      [itens[i], itens[j]] = [itens[j], itens[i]];
+      toast('Ordem do slide atualizada');
+    }
+    await salvarOrdemHero(itens);
+    renderProjetos();
+  } catch (err) { fail($('#proj-msg'), err); loadProjetos(); }
+});
+
+// ---------------------------------------------------------------- editor de projeto
+const formP = $('#form-projeto');
+let editando = null;      // projeto sendo editado (null = novo)
+let edMidias = [];        // lista de URLs da página do projeto
+let slugManual = false;
+let edSujo = false;
+
+function marcarSujo(on = true) {
+  edSujo = on;
+  $('#ed-savebar').classList.toggle('dirty', on);
+  $('#ed-msg').textContent = on ? 'Alterações não salvas' : '';
+}
+
+function arquivoSet(campo, url) {
+  const box = $(`.arquivo[data-campo="${campo}"]`, formP);
+  box.dataset.url = url || '';
+  box.querySelector('.arquivo-url').value = /^https?:/i.test(url || '') ? url : '';
+  box.querySelector('.arquivo-prev').innerHTML = url
+    ? (isVideoUrl(url) ? `<video src="${esc(url)}" muted loop autoplay playsinline></video>` : `<img src="${esc(url)}" alt="">`)
+    : `<div class="thumb-vazia">${I.image}<span>${campo === 'hero_url' ? 'Usando a capa' : 'Sem capa: usa a 1ª imagem da página'}</span></div>`;
+}
+const arquivoGet = (campo) => $(`.arquivo[data-campo="${campo}"]`, formP).dataset.url || '';
+
+function renderEdMidias() {
+  const box = $('#ed-midias');
+  if (!edMidias.length) {
+    box.innerHTML = `<div class="empty small">${I.image}<strong>Nenhuma imagem na página</strong>Sem imagens, a página do projeto mostra só a capa.</div>`;
+    return;
+  }
+  box.innerHTML = edMidias.map((u, i) => `
+    <div class="pilha-item" data-i="${i}">
+      <span class="m-pos">${i + 1}</span>
+      <div class="pilha-thumb">${thumb(u)}</div>
+      <span class="pilha-tipo muted small">${isVideoUrl(u) ? 'Vídeo' : 'Imagem'}</span>
+      <span class="spacer"></span>
+      <button type="button" class="icon-btn" data-mact="up" ${i === 0 ? 'disabled' : ''} aria-label="Mover para cima">${I.up}</button>
+      <button type="button" class="icon-btn" data-mact="down" ${i === edMidias.length - 1 ? 'disabled' : ''} aria-label="Mover para baixo">${I.down}</button>
+      <button type="button" class="icon-btn danger" data-mact="del" aria-label="Remover da página">${I.trash}</button>
+    </div>`).join('');
+}
+
+function atualizarHeroCampo() {
+  $('#ed-hero-campo').classList.toggle('apagado', !formP.elements.na_hero.checked);
+}
+
+function abrirEditor(p = null) {
+  editando = p;
+  slugManual = !!p;
+  formP.reset();
+  formP.elements.titulo.value = p?.titulo || '';
+  formP.elements.slug.value = p?.slug || '';
+  formP.elements.formato.value = p?.formato || 'quadrado';
+  formP.elements.ativo.checked = p ? p.ativo : true;
+  formP.elements.na_hero.checked = !!p?.na_hero;
+  arquivoSet('capa_url', p?.capa_url || '');
+  arquivoSet('hero_url', p?.hero_url || '');
+  edMidias = [...(p?.midias || [])];
+  renderEdMidias();
+  atualizarHeroCampo();
+  $('#ed-titulo-pag').textContent = p ? p.titulo : 'Novo projeto';
+  $('#ed-excluir').classList.toggle('hidden', !p);
+  marcarSujo(false);
+  openTab('editor');
+  if (!p) formP.elements.titulo.focus();
+}
+
+function fecharEditor() {
+  if (edSujo && !confirm('Sair sem salvar as alterações deste projeto?')) return;
+  marcarSujo(false);
+  openTab('projetos');
+}
+
+$('#proj-novo').addEventListener('click', () => abrirEditor(null));
+$('#ed-voltar').addEventListener('click', fecharEditor);
+$('#ed-cancelar').addEventListener('click', fecharEditor);
+window.addEventListener('beforeunload', (e) => { if (edSujo) { e.preventDefault(); e.returnValue = ''; } });
+
+formP.addEventListener('input', (e) => {
+  marcarSujo();
+  if (e.target.name === 'titulo' && !slugManual) formP.elements.slug.value = slugTitulo(e.target.value);
+  if (e.target.name === 'slug') slugManual = true;
+  if (e.target.name === 'na_hero') atualizarHeroCampo();
+});
+formP.elements.slug.addEventListener('blur', (e) => { e.target.value = slugTitulo(e.target.value); });
+
+// Capa e imagem do slide: envio de arquivo ou link
+$$('.arquivo', formP).forEach((box) => {
+  const campo = box.dataset.campo;
+  box.querySelector('input[type=file]').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^(image|video)\//.test(file.type)) return toast('Envie uma imagem ou um vídeo', true);
+    $('#ed-msg').textContent = 'Enviando arquivo…';
+    box.classList.add('enviando');
+    try {
+      arquivoSet(campo, await upload(file, 'projetos'));
+      marcarSujo();
+    } catch (err) { fail(null, err); }
+    box.classList.remove('enviando');
+  });
+  box.querySelector('.arquivo-url').addEventListener('change', (e) => {
+    const u = e.target.value.trim();
+    if (u && !/^https?:\/\//i.test(u)) return toast('Cole um link começando com https://', true);
+    arquivoSet(campo, u);
+    marcarSujo();
+  });
+  box.querySelector('.arquivo-limpar')?.addEventListener('click', () => { arquivoSet(campo, ''); marcarSujo(); });
+});
+
+// Imagens da página do projeto
+async function edEnviar(files) {
   files = files.filter((f) => /^(image|video)\//.test(f.type));
   if (!files.length) return toast('Envie apenas imagens ou vídeos', true);
-  const bar = $('#dz-progress');
+  const bar = $('#ed-progress');
   const fill = bar.firstElementChild;
   bar.classList.remove('hidden');
-  setMsg($('#midia-msg'), '');
   try {
     for (const [n, file] of files.entries()) {
       fill.style.width = `${(n / files.length) * 100}%`;
-      setMsg($('#midia-msg'), `Enviando ${n + 1} de ${files.length} · ${file.name}`);
-      const url = await upload(file, 'midias');
-      await addMidia(file.type.startsWith('video') ? 'video' : 'imagem', url, file.name.replace(/\.[^.]+$/, ''));
-      renderMidias();
+      $('#ed-msg').textContent = `Enviando ${n + 1} de ${files.length} · ${file.name}`;
+      edMidias.push(await upload(file, 'projetos'));
+      renderEdMidias();
     }
     fill.style.width = '100%';
-    setMsg($('#midia-msg'), '');
-    toast(files.length > 1 ? `${files.length} mídias adicionadas` : 'Mídia adicionada');
-  } catch (err) { fail($('#midia-msg'), err); }
+    marcarSujo();
+    toast(files.length > 1 ? `${files.length} arquivos adicionados` : 'Arquivo adicionado');
+  } catch (err) { fail(null, err); }
   setTimeout(() => { bar.classList.add('hidden'); fill.style.width = '0'; }, 500);
 }
+const edDz = $('#ed-dropzone');
+$('#ed-pick').addEventListener('click', () => $('#ed-upload').click());
+$('#ed-upload').addEventListener('change', (e) => { edEnviar([...e.target.files]); e.target.value = ''; });
+['dragenter', 'dragover'].forEach((ev) => edDz.addEventListener(ev, (e) => { e.preventDefault(); edDz.classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => edDz.addEventListener(ev, (e) => { e.preventDefault(); edDz.classList.remove('over'); }));
+edDz.addEventListener('drop', (e) => edEnviar([...(e.dataTransfer?.files || [])]));
 
-const dz = $('#dropzone');
-$('#dz-pick').addEventListener('click', () => $('#midia-upload').click());
-$('#midia-upload').addEventListener('change', (e) => { uploadFiles([...e.target.files]); e.target.value = ''; });
-['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('over'); }));
-['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('over'); }));
-dz.addEventListener('drop', (e) => uploadFiles([...(e.dataTransfer?.files || [])]));
-
-async function addFromUrl() {
-  const input = $('#midia-url');
-  const url = input.value.trim();
-  if (!/^https?:\/\//i.test(url)) return setMsg($('#midia-msg'), 'Cole um link começando com http(s)://', true);
-  const btn = $('#midia-url-add');
-  busy(btn, true);
-  try {
-    await addMidia(isVideoUrl(url) ? 'video' : 'imagem', url);
-    input.value = '';
-    setMsg($('#midia-msg'), '');
-    renderMidias();
-    toast('Mídia adicionada');
-  } catch (err) { fail($('#midia-msg'), err); }
-  busy(btn, false);
+function edAddUrl() {
+  const input = $('#ed-url');
+  const u = input.value.trim();
+  if (!/^https?:\/\//i.test(u)) return toast('Cole um link começando com https://', true);
+  edMidias.push(u);
+  input.value = '';
+  renderEdMidias();
+  marcarSujo();
 }
-$('#midia-url-add').addEventListener('click', addFromUrl);
-$('#midia-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') addFromUrl(); });
+$('#ed-url-add').addEventListener('click', edAddUrl);
+$('#ed-url').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); edAddUrl(); } });
 
-// ---------------------------------------------------------------- redes
-let redesOriginais = [];
-
-async function loadRedes() {
-  const { data, error } = await sb.from('redes_sociais').select('*').order('ordem').order('id');
-  if (error) return fail($('#redes-msg'), error);
-  redesOriginais = data;
-  $('#redes-list').innerHTML = '';
-  data.forEach(addRedeRow);
-}
-
-function addRedeRow(r = {}) {
-  const div = document.createElement('div');
-  div.className = 'rede';
-  if (r.id) div.dataset.id = r.id;
-  div.innerHTML = `
-    <input placeholder="Instagram" value="${esc(r.nome)}" data-f="nome" aria-label="Nome">
-    <input placeholder="https://…" value="${esc(r.url)}" data-f="url" aria-label="Link">
-    <label class="switch" title="Visível no site"><input type="checkbox" data-f="ativo" ${r.ativo === false ? '' : 'checked'}><span></span></label>
-    <button class="icon-btn danger" type="button" title="Remover" aria-label="Remover">${I.trash}</button>`;
-  div.querySelector('button').addEventListener('click', () => div.remove());
-  $('#redes-list').appendChild(div);
-  return div;
-}
-
-$('#rede-add').addEventListener('click', () => addRedeRow().querySelector('input').focus());
-
-$('#redes-save').addEventListener('click', async () => {
-  const btn = $('#redes-save');
-  const rows = $$('#redes-list .rede').map((d, i) => ({
-    id: d.dataset.id ? Number(d.dataset.id) : null,
-    nome: d.querySelector('[data-f=nome]').value.trim(),
-    url: d.querySelector('[data-f=url]').value.trim(),
-    ativo: d.querySelector('[data-f=ativo]').checked,
-    ordem: i + 1
-  })).filter((r) => r.nome && r.url);
-  busy(btn, true);
-  setMsg($('#redes-msg'), '');
-  try {
-    const keep = new Set(rows.filter((r) => r.id).map((r) => r.id));
-    const removed = redesOriginais.filter((r) => !keep.has(r.id)).map((r) => r.id);
-    if (removed.length) {
-      const { error } = await sb.from('redes_sociais').delete().in('id', removed);
-      if (error) throw error;
-    }
-    for (const { id, ...r } of rows) {
-      const { error } = id
-        ? await sb.from('redes_sociais').update(r).eq('id', id)
-        : await sb.from('redes_sociais').insert(r);
-      if (error) throw error;
-    }
-    toast('Redes salvas');
-    loadRedes();
-  } catch (err) { fail($('#redes-msg'), err); }
-  busy(btn, false);
+$('#ed-midias').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-mact]');
+  if (!btn) return;
+  const i = Number(btn.closest('.pilha-item').dataset.i);
+  if (btn.dataset.mact === 'del') edMidias.splice(i, 1);
+  else {
+    const j = btn.dataset.mact === 'up' ? i - 1 : i + 1;
+    [edMidias[i], edMidias[j]] = [edMidias[j], edMidias[i]];
+  }
+  renderEdMidias();
+  marcarSujo();
 });
+
+formP.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const titulo = formP.elements.titulo.value.trim();
+  const slugV = slugTitulo(formP.elements.slug.value || titulo);
+  if (!titulo) { formP.elements.titulo.focus(); return toast('Dê um nome ao projeto', true); }
+  if (!slugV) { formP.elements.slug.focus(); return toast('Preencha o endereço do projeto', true); }
+  if (projetos.some((p) => p.slug === slugV && p.id !== editando?.id)) {
+    formP.elements.slug.focus();
+    return toast('Já existe um projeto com esse endereço. Escolha outro.', true);
+  }
+  const capa = arquivoGet('capa_url') || edMidias[0] || '';
+  if (!capa) return toast('Adicione uma capa ou pelo menos uma imagem na página', true);
+
+  const naHero = formP.elements.na_hero.checked;
+  const row = {
+    titulo, slug: slugV,
+    formato: formP.elements.formato.value,
+    ativo: formP.elements.ativo.checked,
+    capa_url: capa,
+    hero_url: arquivoGet('hero_url'),
+    midias: edMidias,
+    na_hero: naHero
+  };
+  if (naHero && !editando?.na_hero) row.hero_ordem = heroItens().reduce((mx, x) => Math.max(mx, x.hero_ordem), 0) + 1;
+  if (!naHero) row.hero_ordem = 0;
+  if (!editando) row.ordem = projetos.reduce((mx, p) => Math.max(mx, p.ordem), 0) + 1;
+
+  const btn = $('#ed-salvar');
+  busy(btn, true);
+  $('#ed-msg').textContent = 'Salvando…';
+  const q = editando
+    ? sb.from('projetos').update(row).eq('id', editando.id).select().single()
+    : sb.from('projetos').insert(row).select().single();
+  const { error } = await q;
+  busy(btn, false);
+  if (error) { $('#ed-savebar').classList.add('err'); return fail(null, error); }
+  $('#ed-savebar').classList.remove('err');
+  marcarSujo(false);
+  toast(editando ? 'Projeto salvo' : 'Projeto criado');
+  await loadProjetos();
+  openTab('projetos');
+});
+
+$('#ed-excluir').addEventListener('click', async () => {
+  if (!editando) return;
+  if (!confirm(`Excluir o projeto "${editando.titulo}" do site? Isso não pode ser desfeito.\n\nSe quiser só tirar do ar por um tempo, use "Visível no site".`)) return;
+  const { error } = await sb.from('projetos').delete().eq('id', editando.id);
+  if (error) return fail(null, error);
+  marcarSujo(false);
+  toast('Projeto excluído');
+  await loadProjetos();
+  await salvarOrdemProjetos().catch(() => {});
+  openTab('projetos');
+});
+
+// ---------------------------------------------------------------- contato
+const formCt = $('#form-contato');
+async function loadContato() {
+  const { data, error } = await sb.from('site_novo').select('*').eq('id', 1).maybeSingle();
+  if (error) return fail($('#ct-msg'), error);
+  ['email', 'whatsapp', 'instagram', 'linkedin'].forEach((k) => { formCt.elements[k].value = data?.[k] || ''; });
+  $('#ct-savebar').classList.remove('dirty');
+  $('#ct-msg').textContent = 'Tudo salvo';
+}
+formCt.addEventListener('input', () => { $('#ct-savebar').classList.add('dirty'); $('#ct-msg').textContent = 'Alterações não salvas'; });
+formCt.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const row = { id: 1 };
+  ['email', 'whatsapp', 'instagram', 'linkedin'].forEach((k) => { row[k] = formCt.elements[k].value.trim(); });
+  row.whatsapp = row.whatsapp.replace(/\D/g, '');
+  for (const k of ['instagram', 'linkedin']) {
+    if (row[k] && !/^https?:\/\//i.test(row[k])) row[k] = 'https://' + row[k].replace(/^\/+/, '');
+  }
+  const btn = $('#ct-salvar');
+  busy(btn, true);
+  const { error } = await sb.from('site_novo').upsert(row);
+  busy(btn, false);
+  if (error) return fail($('#ct-msg'), error);
+  toast('Contato salvo');
+  loadContato();
+});
+
 
 // ---------------------------------------------------------------- mensagens
 const fmtDia = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' });

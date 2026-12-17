@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Painel · Oliva</title>
-  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="icon" type="image/png" href="/assets/oliva/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
   <!-- Aviso de configuração -->
   <section id="view-config" class="auth hidden">
     <div class="auth-card">
-      <img src="/images/logo-roxa-clean.png" alt="Oliva" class="auth-logo">
+      <img src="/assets/oliva/logo-oliva.png" alt="Oliva" class="auth-logo">
       <h1>Configuração pendente</h1>
       <p class="muted">Preencha a URL e a chave pública do Supabase em <code>js/supabase-config.js</code>.</p>
     </div>
@@ -29,7 +29,7 @@
   <!-- Login -->
   <section id="view-login" class="auth hidden">
     <form id="login-form" class="auth-card" novalidate>
-      <img src="/images/logo-roxa-clean.png" alt="Oliva" class="auth-logo">
+      <img src="/assets/oliva/logo-oliva.png" alt="Oliva" class="auth-logo">
       <h1 id="auth-title">Entrar no painel</h1>
       <p class="muted" id="auth-sub">Gerencie o conteúdo do site.</p>
       <div class="invite-note hidden" id="invite-note">
@@ -58,22 +58,18 @@
   <div id="view-app" class="app hidden">
     <aside class="sidebar">
       <div class="brand">
-        <img src="/images/logo-roxa-clean.png" alt="Oliva">
+        <img src="/assets/oliva/logo-oliva.png" alt="Oliva">
       </div>
 
       <nav class="nav" aria-label="Seções">
-        <button class="nav-item active" data-tab="conteudo">
-          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-          <span>Conteúdo</span>
-        </button>
-        <button class="nav-item" data-tab="midias">
+        <button class="nav-item active" data-tab="projetos">
           <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>
-          <span>Mídias</span>
-          <span class="nav-count" id="count-midias"></span>
+          <span>Projetos</span>
+          <span class="nav-count" id="count-projetos"></span>
         </button>
-        <button class="nav-item" data-tab="redes">
+        <button class="nav-item" data-tab="contato">
           <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
-          <span>Redes sociais</span>
+          <span>Contato e redes</span>
         </button>
         <button class="nav-item" data-tab="equipe">
           <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -103,136 +99,149 @@
 
     <main class="main">
 
-      <!-- CONTEÚDO -->
-      <section class="tab" id="tab-conteudo">
+      <!-- PROJETOS -->
+      <section class="tab" id="tab-projetos">
         <header class="page-head">
           <div>
-            <h1>Conteúdo</h1>
-            <p class="muted">Textos e informações exibidos no site.</p>
+            <h1>Projetos</h1>
+            <p class="muted">Portfólio do site, na ordem em que aparecem. Marque com a estrela os que entram no slide do topo da página inicial.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-primary" id="proj-novo">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              Novo projeto
+            </button>
           </div>
         </header>
 
-        <form id="form-conteudo" autocomplete="off">
+        <div class="panel" id="hero-panel">
+          <div class="panel-head">
+            <h2>Slide do topo</h2>
+            <p>Projetos que passam no banner da página inicial, nesta ordem. Use a estrela em cada projeto para incluir ou tirar.</p>
+          </div>
+          <div class="hero-lista" id="hero-lista"></div>
+        </div>
+
+        <p id="proj-msg" class="form-msg"></p>
+        <div id="proj-list" class="proj-grid"></div>
+      </section>
+
+      <!-- EDITOR DE PROJETO -->
+      <section class="tab hidden" id="tab-editor">
+        <header class="page-head">
+          <div>
+            <button type="button" class="link back" id="ed-voltar">← Voltar para projetos</button>
+            <h1 id="ed-titulo-pag">Novo projeto</h1>
+          </div>
+        </header>
+
+        <form id="form-projeto" autocomplete="off" novalidate>
           <div class="panel">
-            <div class="panel-head">
-              <h2>Apresentação</h2>
-              <p>Topo da página: nome, serviços e texto de apresentação.</p>
-            </div>
+            <div class="panel-head"><h2>Informações</h2><p>Nome e formato do projeto na grade do portfólio.</p></div>
             <div class="panel-body grid">
-              <div class="field col-8"><label>Nome</label><input name="titulo"></div>
-              <div class="field col-4"><label>Número</label><input name="numero"></div>
-              <div class="field col-12">
-                <label>Serviços <span class="hint">Um por linha</span></label>
-                <textarea name="servicos" rows="5"></textarea>
+              <div class="field col-8"><label for="ed-titulo">Nome do projeto</label><input id="ed-titulo" name="titulo" required maxlength="120"></div>
+              <div class="field col-4">
+                <label for="ed-slug">Endereço <span class="hint">site/projeto/?p=…</span></label>
+                <input id="ed-slug" name="slug" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*">
               </div>
-              <div class="field col-12"><label>Bio</label><textarea name="bio" rows="4"></textarea></div>
               <div class="field col-12">
-                <label>Vídeo principal</label>
-                <div class="input-group">
-                  <input name="hero_video_url" placeholder="https://…/video.mp4">
-                  <label class="btn btn-secondary">
-                    <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-                    Enviar
-                    <input type="file" accept="video/*" id="hero-upload" hidden>
-                  </label>
+                <label>Formato na grade</label>
+                <div class="formato-opcoes">
+                  <label class="formato"><input type="radio" name="formato" value="banner"><span class="formato-desenho banner"></span><span><strong>Banner</strong><small>retângulo horizontal, ocupa a linha toda</small></span></label>
+                  <label class="formato"><input type="radio" name="formato" value="quadrado" checked><span class="formato-desenho quadrado"></span><span><strong>Quadrado</strong><small>bloco menor, dois lado a lado</small></span></label>
                 </div>
-                <div class="hero-preview" id="hero-preview"></div>
               </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <h2>Encerramento</h2>
-              <p>Títulos e frase de destaque no final da página.</p>
-            </div>
-            <div class="panel-body grid">
-              <div class="field col-6"><label>Título à esquerda</label><input name="titulo_rodape"></div>
-              <div class="field col-6"><label>Título à direita</label><input name="data_rodape"></div>
               <div class="field col-12">
-                <label>Frase de destaque <span class="hint">Enter quebra a linha no desktop</span></label>
-                <textarea name="frase" rows="3"></textarea>
+                <label>Visível no site</label>
+                <label class="switch"><input type="checkbox" name="ativo" checked><span></span></label>
               </div>
             </div>
           </div>
 
           <div class="panel">
-            <div class="panel-head">
-              <h2>Contato e rodapé</h2>
-              <p>Dados de contato, endereço e créditos.</p>
-            </div>
-            <div class="panel-body grid">
-              <div class="field col-6"><label>E-mail</label><input name="email" type="email"></div>
-              <div class="field col-6">
-                <label>WhatsApp <span class="hint">Só números, com DDI</span></label>
-                <input name="whatsapp_numero" inputmode="numeric" placeholder="5551999999999">
+            <div class="panel-head"><h2>Capa</h2><p>Imagem ou vídeo que aparece na grade do portfólio.</p></div>
+            <div class="panel-body">
+              <div class="arquivo" data-campo="capa_url">
+                <div class="arquivo-prev"></div>
+                <div class="arquivo-acoes">
+                  <label class="btn btn-secondary"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar arquivo<input type="file" accept="image/*,video/*" hidden></label>
+                  <input class="arquivo-url" placeholder="ou cole um link (https://…)">
+                </div>
               </div>
-              <div class="field col-6"><label>WhatsApp exibido</label><input name="whatsapp_exibicao" placeholder="+55 51 99999 9999"></div>
-              <div class="field col-6"><label>Copyright</label><input name="copyright"></div>
-              <div class="field col-6"><label>Designer</label><input name="designer"></div>
-              <div class="field col-6"><label>Estúdio</label><input name="estudio"></div>
-              <div class="field col-12"><label>Endereço</label><textarea name="endereco" rows="3"></textarea></div>
             </div>
           </div>
 
-          <div class="savebar" id="savebar">
-            <span class="savebar-status" id="conteudo-msg">Tudo salvo</span>
-            <button type="button" class="btn btn-ghost" id="conteudo-reset">Descartar</button>
-            <button type="submit" class="btn btn-primary" id="conteudo-save">Salvar alterações</button>
+          <div class="panel">
+            <div class="panel-head"><h2>Slide do topo</h2><p>Coloque este projeto no banner da página inicial.</p></div>
+            <div class="panel-body grid">
+              <div class="field col-12">
+                <label class="check"><input type="checkbox" name="na_hero"> <span>Mostrar no slide do topo</span></label>
+              </div>
+              <div class="field col-12" id="ed-hero-campo">
+                <label>Imagem ou vídeo do slide <span class="hint">Horizontal e largo (ex.: 2100 × 800). Se ficar vazio, usa a capa.</span></label>
+                <div class="arquivo" data-campo="hero_url">
+                  <div class="arquivo-prev larga"></div>
+                  <div class="arquivo-acoes">
+                    <label class="btn btn-secondary"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar arquivo<input type="file" accept="image/*,video/*" hidden></label>
+                    <input class="arquivo-url" placeholder="ou cole um link (https://…)">
+                    <button type="button" class="btn btn-ghost arquivo-limpar">Usar a capa</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h2>Página do projeto</h2><p>Retângulos empilhados, de cima para baixo. Faça a arte já com os textos.</p></div>
+            <div class="panel-body">
+              <div class="dropzone" id="ed-dropzone">
+                <input type="file" id="ed-upload" accept="image/*,video/*" multiple hidden>
+                <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                <p><strong>Arraste imagens ou vídeos aqui</strong> ou <button type="button" class="link" id="ed-pick">escolha no computador</button></p>
+                <p class="muted small">Vários de uma vez · entram no fim da lista</p>
+                <div class="progress hidden" id="ed-progress"><span></span></div>
+              </div>
+              <div class="url-add">
+                <input id="ed-url" placeholder="Ou cole o link de uma imagem ou vídeo">
+                <button type="button" id="ed-url-add" class="btn btn-secondary">Adicionar</button>
+              </div>
+              <div id="ed-midias" class="pilha"></div>
+            </div>
+          </div>
+
+          <div class="savebar" id="ed-savebar">
+            <span class="savebar-status" id="ed-msg"></span>
+            <button type="button" class="btn btn-ghost danger-text" id="ed-excluir">Excluir projeto</button>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-ghost" id="ed-cancelar">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="ed-salvar">Salvar projeto</button>
           </div>
         </form>
       </section>
 
-      <!-- MÍDIAS -->
-      <section class="tab hidden" id="tab-midias">
+      <!-- CONTATO -->
+      <section class="tab hidden" id="tab-contato">
         <header class="page-head">
           <div>
-            <h1>Mídias</h1>
-            <p class="muted">Vídeos e imagens do projeto, na ordem em que aparecem no site.</p>
+            <h1>Contato e redes</h1>
+            <p class="muted">Aparecem no rodapé de todas as páginas do site.</p>
           </div>
         </header>
-
-        <div class="dropzone" id="dropzone">
-          <input type="file" id="midia-upload" accept="image/*,video/*" multiple hidden>
-          <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
-          <p><strong>Arraste arquivos aqui</strong> ou <button type="button" class="link" id="dz-pick">escolha no computador</button></p>
-          <p class="muted small">Imagens e vídeos · vários de uma vez</p>
-          <div class="progress hidden" id="dz-progress"><span></span></div>
-        </div>
-
-        <div class="url-add">
-          <input id="midia-url" placeholder="Ou cole o link de uma imagem ou vídeo">
-          <button id="midia-url-add" class="btn btn-secondary">Adicionar</button>
-        </div>
-        <p id="midia-msg" class="form-msg"></p>
-
-        <div id="midias-list" class="media-grid"></div>
-      </section>
-
-      <!-- REDES -->
-      <section class="tab hidden" id="tab-redes">
-        <header class="page-head">
-          <div>
-            <h1>Redes sociais</h1>
-            <p class="muted">Links exibidos no rodapé do site.</p>
+        <form id="form-contato" autocomplete="off">
+          <div class="panel">
+            <div class="panel-body grid">
+              <div class="field col-6"><label for="ct-email">E-mail</label><input id="ct-email" name="email" type="email"></div>
+              <div class="field col-6"><label for="ct-wa">WhatsApp <span class="hint">Só números, com 55 + DDD</span></label><input id="ct-wa" name="whatsapp" inputmode="numeric" placeholder="5551999999999"></div>
+              <div class="field col-6"><label for="ct-ig">Instagram <span class="hint">Link do perfil</span></label><input id="ct-ig" name="instagram" placeholder="https://www.instagram.com/seuperfil"></div>
+              <div class="field col-6"><label for="ct-li">LinkedIn <span class="hint">Link do perfil</span></label><input id="ct-li" name="linkedin" placeholder="https://www.linkedin.com/in/seuperfil"></div>
+              <p class="muted small col-12">Deixe um campo vazio para esconder esse link do site.</p>
+            </div>
           </div>
-        </header>
-
-        <div class="panel">
-          <div class="table-head">
-            <span>Nome</span><span>Link</span><span>Visível</span><span></span>
+          <div class="savebar" id="ct-savebar">
+            <span class="savebar-status" id="ct-msg">Tudo salvo</span>
+            <button type="submit" class="btn btn-primary" id="ct-salvar">Salvar</button>
           </div>
-          <div id="redes-list"></div>
-          <div class="panel-foot">
-            <button id="rede-add" class="btn btn-ghost">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              Adicionar rede
-            </button>
-            <span class="spacer"></span>
-            <span id="redes-msg" class="form-msg"></span>
-            <button id="redes-save" class="btn btn-primary">Salvar</button>
-          </div>
-        </div>
+        </form>
       </section>
 
       <!-- EQUIPE -->

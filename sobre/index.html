@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobre · Oliva Design</title>
+<meta name="description" content="Oliva Design — design gráfico, identidade visual e direção de arte por Luisa Felix.">
+<link rel="icon" href="/assets/oliva/favicon.png">
+<link rel="preload" href="/fonts/jakarta/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/oliva.css">
+<script>
+document.documentElement.classList.add('js');
+(function () {
+  // Abertura: aparece ao abrir ou atualizar o site. Só pula quando a pessoa
+  // clicou num link do próprio site (Projetos, Sobre, Contato...).
+  var interno = false;
+  try {
+    var nav = performance.getEntriesByType('navigation')[0];
+    var tipo = nav ? nav.type : 'navigate';
+    interno = tipo === 'navigate' && document.referrer && new URL(document.referrer).host === location.host;
+  } catch (e) {}
+  var reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!interno && !reduzir) document.documentElement.classList.add('com-abertura');
+})();
+</script>
+</head>
+<body data-load="first-loading">
+<div id="loader" aria-hidden="true">
+  <div class="loader__curtain loader__curtain--light">
+    <div class="loader__logo-wrapper"><img src="/assets/oliva/logo-oliva.png" alt="" class="loader-brand-logo"></div>
+  </div>
+  <div class="loader__curtain loader__curtain--dark">
+    <div class="loader__logo-wrapper"><img src="/assets/oliva/logo-oliva-branca.png" alt="" class="loader-brand-logo"></div>
+  </div>
+</div>
+<header class="site-header">
+  <a class="logo" href="/" aria-label="Oliva Design — início"><img src="/assets/oliva/logo-oliva.png" alt="Oliva Design" width="900" height="380"></a>
+  <nav class="site-nav" aria-label="Principal">
+    <a href="/projetos/">Projetos</a>
+    <a href="/sobre/" aria-current="page">Sobre</a>
+    <a href="/contato/">Contato</a>
+  </nav>
+</header>
+<main>
+<h1 class="sr-only">Sobre a Oliva Design</h1>
+<section class="sobre sobre--lima" id="sobre" aria-labelledby="sobre-titulo">
+  <h2 class="sobre-titulo" id="sobre-titulo" data-linhas>Por trás do Oliva,<br>ideias encontram forma.</h2>
+  <p class="sobre-palavras" data-linhas>Criativa<br>Autoral<br>Intuitiva</p>
+  <div class="sobre-texto">
+    <p data-linhas>Sou Luisa Felix, Designer Gráfico com 3 anos de experiência. Ao longo da minha trajetória, encontrei no design uma maneira de unir arte, estratégia e comunicação.</p>
+    <p data-linhas>Hoje, através do Oliva Design, busco transformar ideias em projetos visuais com identidade, intenção e significado.</p>
+  </div>
+</section>
+<section class="servicos" aria-labelledby="servicos-titulo">
+  <h2 class="servicos-titulo" id="servicos-titulo" data-linhas>Serviços &amp;<br>Expertises</h2>
+  <p class="servicos-intro" data-linhas>A Oliva transforma ideias em soluções visuais, explorando diferentes linguagens e possibilidades do design. Cada projeto combina sensibilidade estética, criatividade e intenção para criar comunicações autênticas, funcionais e alinhadas aos objetivos de cada negócio.</p>
+  <div class="servicos-lista">
+    <article class="card-servico sobe" style="--d:0ms"><h3>Estratégia</h3><p>Posicionamento de Marca, Comunicação Estratégica e Planejamento Criativo.</p></article>
+    <article class="card-servico sobe" style="--d:120ms"><h3>Marca</h3><p>Identidade Visual e Conceito Visual.</p></article>
+    <article class="card-servico sobe" style="--d:240ms"><h3>Desdobramento</h3><p>Campanhas, Embalagens, Materiais de PDV, Materiais Impressos, Eventos, Materiais Promocionais e Direção de Arte.</p></article>
+  </div>
+</section>
+<section class="contato" id="contato" aria-labelledby="contato-titulo">
+  <h2 class="sr-only" id="contato-titulo">Contato</h2>
+  <div class="sobe">
+    <div class="contato-logo"><img src="/assets/oliva/logo-oliva.png" alt="Oliva Design" width="900" height="380" loading="lazy"></div>
+    <a class="contato-email" data-email href="mailto:luisafelix.designer@gmail.com">luisafelix.designer@gmail.com</a>
+    <ul class="contato-redes">
+      <li><a data-rede="whatsapp" href="#" target="_blank" rel="noopener">WHATSAPP<svg class="seta" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a></li>
+      <li><a data-rede="instagram" href="#" target="_blank" rel="noopener">INSTAGRAM<svg class="seta" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a></li>
+      <li><a data-rede="linkedin" href="#" target="_blank" rel="noopener">LINKEDIN<svg class="seta" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a></li>
+    </ul>
+  </div>
+  <form class="form-contato sobe" style="--d:120ms" data-form-contato novalidate>
+    <div class="campo"><label for="f-nome">Nome</label><input id="f-nome" name="nome" type="text" autocomplete="name" required maxlength="200"></div>
+    <div class="campo"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+    <div class="campo"><label for="f-tel">Telefone</label><input id="f-tel" name="telefone" type="tel" autocomplete="tel" maxlength="50"></div>
+    <div class="campo"><label for="f-msg">Mensagem</label><textarea id="f-msg" name="mensagem" rows="1" required maxlength="5000"></textarea></div>
+    <div class="form-acoes">
+      <button class="btn-enviar" type="submit">Enviar</button>
+      <p class="form-retorno" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</section>
+</main>
+<footer class="rodape-final"><span>© 2026 Oliva Design · Luisa Felix</span><span>Todos os direitos reservados.</span></footer>
+<script src="/js/supabase-config.js"></script>
+<script src="/js/oliva-dados.js"></script>
+<script src="/js/oliva.js"></script>
+</body>
+</html>
