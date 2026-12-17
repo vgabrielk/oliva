@@ -6,9 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Painel · Oliva</title>
   <link rel="icon" type="image/png" href="/assets/oliva/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/jakarta/plus-jakarta-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/admin/admin.css">
   <script src="/js/supabase-config.js"></script>
 </head>
@@ -58,7 +56,7 @@
   <div id="view-app" class="app hidden">
     <aside class="sidebar">
       <div class="brand">
-        <img src="/assets/oliva/logo-oliva.png" alt="Oliva">
+        <img src="/assets/oliva/logo-oliva-branca.png" alt="Oliva">
       </div>
 
       <nav class="nav" aria-label="Seções">
@@ -361,6 +359,26 @@
         <div id="msgs-list" class="inbox"></div>
       </section>
     </main>
+  </div>
+
+  <!-- Troca de senha obrigatória (primeiro acesso) -->
+  <div class="modal-fundo hidden" id="troca-senha">
+    <form class="modal" role="dialog" aria-modal="true" aria-labelledby="ts-titulo" aria-describedby="ts-texto" id="ts-form" novalidate>
+      <div class="modal-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+      <h2 id="ts-titulo">Crie uma senha nova</h2>
+      <p class="muted" id="ts-texto">É seu primeiro acesso ao painel. Para sua segurança, escolha uma senha só sua antes de continuar.</p>
+      <div class="field">
+        <label for="ts-senha">Nova senha <span class="hint">Mínimo de 8 caracteres</span></label>
+        <input id="ts-senha" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="field">
+        <label for="ts-senha2">Repita a nova senha</label>
+        <input id="ts-senha2" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <p class="form-msg" id="ts-msg" role="alert"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="ts-salvar">Salvar senha e entrar</button>
+      <button type="button" class="btn btn-ghost btn-block" id="ts-sair">Sair</button>
+    </form>
   </div>
 
   <div id="toast" class="toast" role="status"></div>

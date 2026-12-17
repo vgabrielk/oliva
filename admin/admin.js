@@ -111,6 +111,8 @@ async function boot() {
   $('#user-email').textContent = email;
   $('#user-avatar').textContent = email.charAt(0);
   show('view-app');
+  requestAnimationFrame(() => moverIndicador(true));
+  if (session.user.user_metadata?.trocar_senha) abrirTrocaSenha();
   loadProjetos();
   if (!['contato', 'equipe', 'mensagens'].includes(location.hash.slice(1))) openTab('visual');
   loadContato();
@@ -183,10 +185,69 @@ $('#logout').addEventListener('click', async () => {
   location.reload();
 });
 
+// ---------------------------------------------------------------- troca de senha no primeiro acesso
+// Contas marcadas com trocar_senha (ex.: confirmadas manualmente) precisam criar uma senha nova.
+function abrirTrocaSenha() {
+  const fundo = $('#troca-senha');
+  fundo.classList.remove('hidden');
+  document.body.classList.add('modal-aberto');
+  $('#view-app').setAttribute('inert', '');
+  setTimeout(() => $('#ts-senha').focus(), 50);
+}
+function fecharTrocaSenha() {
+  $('#troca-senha').classList.add('hidden');
+  document.body.classList.remove('modal-aberto');
+  $('#view-app').removeAttribute('inert');
+}
+$('#ts-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const s1 = $('#ts-senha').value, s2 = $('#ts-senha2').value;
+  const msg = $('#ts-msg');
+  if (s1.length < 8) { setMsg(msg, 'A senha precisa ter pelo menos 8 caracteres.', true); return $('#ts-senha').focus(); }
+  if (s1 !== s2) { setMsg(msg, 'As duas senhas não são iguais.', true); return $('#ts-senha2').focus(); }
+  const btn = $('#ts-salvar');
+  busy(btn, true);
+  const { error } = await sb.auth.updateUser({ password: s1, data: { trocar_senha: false } });
+  busy(btn, false);
+  if (error) {
+    const t = /different from the old|same.*password/i.test(error.message) ? 'Escolha uma senha diferente da atual.'
+      : /weak|short|least/i.test(error.message) ? 'Senha muito fraca. Use letras e números.' : error.message;
+    return setMsg(msg, t, true);
+  }
+  $('#ts-form').reset();
+  fecharTrocaSenha();
+  toast('Senha nova salva. Bem-vinda!');
+});
+$('#ts-sair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+
 // ---------------------------------------------------------------- navegação
+// aba branca que desliza até o item ativo do menu
+const navEl = $('.sidebar .nav');
+const indicador = document.createElement('span');
+indicador.className = 'nav-indicador';
+indicador.setAttribute('aria-hidden', 'true');
+navEl.prepend(indicador);
+navEl.classList.add('com-indicador');
+function moverIndicador(semAnimacao) {
+  const ativo = $('.sidebar .nav .nav-item.active');
+  if (!ativo) { indicador.style.opacity = '0'; return; }
+  if (semAnimacao) indicador.style.transition = 'none';
+  indicador.style.opacity = '1';
+  indicador.style.width = ativo.offsetWidth + 'px';
+  indicador.style.height = ativo.offsetHeight + 'px';
+  indicador.style.transform = `translate(${ativo.offsetLeft}px, ${ativo.offsetTop}px)`;
+  if (semAnimacao) { void indicador.offsetWidth; indicador.style.transition = ''; }
+}
+window.addEventListener('resize', () => moverIndicador(true));
+
 function openTab(name) {
+  const mudou = !$('#tab-' + name)?.classList.contains('entrando') || $('#tab-' + name)?.classList.contains('hidden');
   $$('.nav-item[data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
   $$('.tab').forEach((t) => t.classList.toggle('hidden', t.id !== 'tab-' + name));
+  moverIndicador();
+  // reinicia a animação de entrada do conteúdo
+  const tab = $('#tab-' + name);
+  if (tab && mudou) { tab.classList.remove('entrando'); void tab.offsetWidth; tab.classList.add('entrando'); }
   if (name === 'mensagens') loadMensagens();
   if (name === 'equipe') loadEquipe();
   if (name === 'visual') queueMicrotask(() => { if (!visCarregado) loadVisual(); });   // espera o código do editor carregar
