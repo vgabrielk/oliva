@@ -1,0 +1,25 @@
+# Arquivos de trabalho e do site antigo: ficam no repositório, mas não vão para a internet
+/*.md
+/*.MD
+/*.exe
+/*.bat
+/*.mp4
+/index-antigo.html
+/index.backup-antes-supabase.html
+/Claude outputs
+/backup-*
+/exports
+/images
+/reference_assets
+/scratch
+/scripts
+/supabase
+/tools
+/css/app.css
+/css/style.css
+/css/utils.css
+/js/app.js
+/js/cms.js
+/js/libs.js
+/js/loader.js
+/js/main.js

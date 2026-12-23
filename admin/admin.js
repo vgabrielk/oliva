@@ -397,7 +397,7 @@ document.addEventListener('keydown', (e) => {
 // tudo do painel que depende do que está sendo editado
 function redesenharPainel() {
   visTema = temaDe({ tema: visValor('tema') });
-  renderCores(); renderFontes(); renderImgs(); renderBanner(); marcarLayoutGrade(); renderEstrutura(true);
+  renderCores(); renderFontes(); renderImgs(); renderBanner(); marcarLayoutGrade(); renderEstrutura(true); renderSeo();
 }
 
 // ----- rascunho: o que não foi publicado fica guardado neste navegador
@@ -798,7 +798,7 @@ function abrirFrame(url) {
 function abrirPagina(pag) {
   visPagina = pag;
   $$('[data-pag]').forEach((b) => b.classList.toggle('active', b.dataset.pag === pag));
-  esSel = null; renderEstrutura();
+  esSel = null; renderEstrutura(); renderSeo();
   abrirFrame(pag);
 }
 function recarregarPrevia() {
@@ -887,7 +887,7 @@ $('#vis-salvar').addEventListener('click', async () => {
       visPend = {};
     }
     if (comProjeto) await salvarProjeto();
-    toast('Publicado! O site já está atualizado.', false, { nome: 'Ver site', fn: () => window.open(pj ? '/projeto/?p=' + encodeURIComponent(pj.slug) : visPagina, '_blank', 'noopener') });
+    toast('Publicado! O site já está atualizado.', false, { nome: 'Ver site', fn: () => window.open(pj ? '/projetos/' + encodeURIComponent(pj.slug) + '/' : visPagina, '_blank', 'noopener') });
     busy(btn, false); visMarcar(); histZerar();
     return;
   } catch (err) {
@@ -899,7 +899,7 @@ $('#vis-salvar').addEventListener('click', async () => {
 
 $('#vis-restaurar').addEventListener('click', async () => {
   if (!confirm('Voltar todos os textos, o logo, as cores e as fontes para o original do site?\n\nO banner, os blocos que você criou, os projetos e os contatos não mudam. Isso não pode ser desfeito.')) return;
-  const { error } = await sb.from('site_blocos').delete().not('chave', 'in', '(banner,fontes)').not('chave', 'like', 'pagina.%');
+  const { error } = await sb.from('site_blocos').delete().not('chave', 'in', '(banner,fontes,seo)').not('chave', 'like', 'pagina.%');
   if (error) return fail(null, error);
   toast('Textos e visual originais restaurados');
   loadVisual();
@@ -1164,9 +1164,51 @@ function esCampoDaPrevia({ id, campo, valor }) {
   if (inp && inp !== document.activeElement) inp.value = valor;
   const res = $(`#es-lista .es-item[data-id="${id}"] .es-txt > span`); if (res) res.textContent = esResumo(s);
 }
+// ----- como a página aparece no Google (bloco "seo": { paginas, projetos, antigos })
+function seoLer() { try { return JSON.parse(visValor('seo') || '{}') || {}; } catch { return {}; } }
+const seoOnde = () => (pj ? ['projetos', String(pj.id)] : ['paginas', PAGINAS[visPagina]]);
+const seoItem = () => { const [g, k] = seoOnde(); return seoLer()[g]?.[k] || {}; };
+function seoGravar(k, v) {
+  const o = seoLer(), [g, id] = seoOnde();
+  if (pj && !pj.id) return;
+  const item = { ...(o[g]?.[id] || {}) };
+  if (v) item[k] = v; else delete item[k];
+  o[g] = { ...(o[g] || {}) };
+  if (Object.keys(item).length) o[g][id] = item; else delete o[g][id];
+  if (!Object.keys(o[g]).length) delete o[g];
+  setPend('seo', Object.keys(o).length ? JSON.stringify(o) : '');
+  renderSeo(false); visMarcar();
+}
+function renderSeo(campos = true) {
+  const box = $('#seo-painel'), lugar = pj ? $('#seo-lugar-projeto') : $('#seo-lugar-site');
+  if (box.parentElement !== lugar) lugar.append(box);
+  box.classList.toggle('hidden', !!pj && !pj.id);
+  const s = seoItem(), pad = OB.seoPadrao(pj ? { projeto: pj } : { rota: PAGINAS[visPagina] });
+  const t = s.titulo || pad.titulo, d = OB.cortar(s.descricao || pad.descricao, 160);
+  $('#seo-sub').textContent = pj ? 'Como este projeto aparece na busca e ao mandar o link.' : `Página ${{ inicio: 'Início', projetos: 'Projetos', sobre: 'Sobre', contato: 'Contato' }[PAGINAS[visPagina]]}. Troque de página em cima da prévia.`;
+  $('#seo-url').textContent = location.host + (pj ? ` › projetos › ${pj.slug}` : visPagina === '/' ? '' : ' › ' + visPagina.replace(/\//g, ''));
+  $('#seo-t').textContent = OB.cortar(t, 62); $('#seo-d').textContent = d;
+  if (campos) { $('#seo-titulo').value = s.titulo || ''; $('#seo-descricao').value = s.descricao || ''; }
+  $('#seo-titulo').placeholder = pad.titulo; $('#seo-descricao').placeholder = pad.descricao;
+  $('#seo-nt').textContent = `${t.length} de 60 letras${t.length > 60 ? ', pode ser cortado' : ''}`;
+  $('#seo-nd').textContent = `${(s.descricao || pad.descricao).length} de 155 letras`;
+  $('#seo-img').innerHTML = `<img src="${esc(s.imagem || (pj && pj.capa_url && !isVideoUrl(pj.capa_url) ? pj.capa_url : '/assets/oliva/compartilhar.jpg'))}" alt="">`;
+  $('#seo-tira').classList.toggle('hidden', !s.imagem);
+}
+$$('[data-seo]').forEach((c) => c.addEventListener('input', () => seoGravar(c.dataset.seo, c.value.trim())));
+$('#seo-tira').addEventListener('click', () => seoGravar('imagem', ''));
+$('#seo-envia').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return toast('Envie uma imagem JPG, PNG ou WebP.', true);
+  const onde = seoOnde().join();
+  status('Enviando imagem…');
+  try { const u = await upload(f, 'seo'); if (seoOnde().join() === onde) seoGravar('imagem', u); else visMarcar(); } catch (err) { fail(null, err); visMarcar(); }
+});
+
 function atualizarLinks() {
   $('#links-internos').innerHTML = [['/', 'Início'], ['/projetos/', 'Projetos'], ['/sobre/', 'Sobre'], ['/contato/', 'Contato'],
-    ...projetos.map((p) => ['/projeto/?p=' + p.slug, 'Projeto: ' + p.titulo])].map(([u, n]) => `<option value="${esc(u)}">${esc(n)}</option>`).join('');
+    ...projetos.map((p) => ['/projetos/' + p.slug + '/', 'Projeto: ' + p.titulo])].map(([u, n]) => `<option value="${esc(u)}">${esc(n)}</option>`).join('');
 }
 
 // ---------------------------------------------------------------- projetos (dentro do construtor)
@@ -1328,7 +1370,7 @@ function abrirProjeto(p = null) {
   $('#vis-modo-site').classList.add('hidden');
   pjForm.classList.remove('hidden');
   $$('[data-pag]').forEach((b) => b.classList.remove('active'));
-  esSel = null; renderEstrutura(); $('.vis-lado').scrollTop = 0;
+  esSel = null; renderEstrutura(); renderSeo(); $('.vis-lado').scrollTop = 0;
   abrirFrame('/projeto/?p=' + encodeURIComponent(p ? p.slug : '__novo'));
   visMarcar(); histZerar();
   if (!p) pjForm.elements.titulo.focus();
@@ -1359,6 +1401,7 @@ pjForm.addEventListener('input', (e) => {
   if (n === 'descricao') pj.descricao = e.target.value;
   if (n === 'ativo') pj.ativo = e.target.checked;
   if (n === 'pj-layout') pj.layout = e.target.value;
+  if (['titulo', 'tags', 'descricao', 'slug'].includes(n)) renderSeo(false);
   if (['titulo', 'tags', 'descricao', 'pj-layout'].includes(n)) pjPrevia(); else visMarcar();
 });
 pjForm.elements.slug.addEventListener('blur', (e) => { if (pj) { pj.slug = slugTitulo(e.target.value); e.target.value = pj.slug; visMarcar(); } });
@@ -1463,6 +1506,15 @@ async function salvarProjeto() {
     : sb.from('projetos').update(row).eq('id', pj.id).select().single();
   const { data, error } = await q;
   if (error) throw error;
+  // o endereço mudou: quem tiver o link antigo é levado para o novo
+  const antes = !novo && projetos.find((p) => p.id === pj.id)?.slug;
+  if (antes && antes !== slugV) {
+    let o = {}; try { o = JSON.parse(visSalvos.seo || '{}') || {}; } catch { o = {}; }
+    o.antigos = { ...(o.antigos || {}), [antes]: pj.id }; delete o.antigos[slugV];
+    const valor = JSON.stringify(o);
+    const r = await sb.from('site_blocos').upsert([{ chave: 'seo', valor }]);
+    if (!r.error) visSalvos.seo = valor;
+  }
   await loadProjetos();
   const salvo = projetos.find((p) => p.id === (data?.id ?? pj.id)) || projetos.find((p) => p.slug === slugV);
   if (salvo) {

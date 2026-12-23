@@ -5,6 +5,15 @@
 (function () {
   'use strict';
   var D = window.OLIVA || { projetos: [], contato: {} };
+  // a página veio pronta do servidor (api/pagina.mjs)?
+  var doServidor = document.documentElement.hasAttribute('data-servidor');
+  // no computador (localhost) não há servidor: usa o endereço antigo
+  var LOCAL = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+  function linkProjeto(slug) { return LOCAL ? '/projeto/?p=' + encodeURIComponent(slug) : '/projetos/' + encodeURIComponent(slug) + '/'; }
+  function slugAtual() {
+    var m = location.pathname.match(/^\/projetos\/([^\/]+)\/?$/);
+    return m ? decodeURIComponent(m[1]) : new URLSearchParams(location.search).get('p');
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -57,6 +66,15 @@
         tags: p.tags || [], descricao: p.descricao || '',
         capaCel: p.capa_celular_url || '', aberturaCel: p.abertura_celular_url || '' };
   }
+
+  // cópia dos dados que veio dentro da página: reserva melhor do que o oliva-dados.js
+  (function () {
+    var el = document.getElementById('oliva-dados');
+    try {
+      var o = el && JSON.parse(el.textContent);
+      if (o && o.projetos.length) D = { projetos: o.projetos.map(doBancoProjeto), contato: o.contato, blocos: o.blocos, blocosDoBanco: true };
+    } catch (e) {}
+  })();
 
   function carregarDados() {
     var cfg = window.SUPABASE_CONFIG || {};
@@ -123,7 +141,7 @@
         var attrs = ' class="slide' + (i === 0 ? ' ativo' : '') + '" aria-label="Banner ' + (i + 1) + ' de ' + itens.length + nome + '"' +
           (i === 0 ? '' : ' aria-hidden="true"' + (p.slug ? ' tabindex="-1"' : ''));
         var m = heroMidia(p.url, p.cel, i);
-        return p.slug ? '<a' + attrs + ' href="/projeto/?p=' + encodeURIComponent(p.slug) + '">' + m + '</a>' : '<div role="group"' + attrs + '>' + m + '</div>';
+        return p.slug ? '<a' + attrs + ' href="' + linkProjeto(p.slug) + '">' + m + '</a>' : '<div role="group"' + attrs + '>' + m + '</div>';
       }).join('') + '</div>' +
       (itens.length > 1
         ? '<div class="slide-controles">' +
@@ -431,10 +449,9 @@
     document.querySelectorAll('[data-grade-projetos]').forEach(function (grade) {
       grade.className = 'grade-projetos grade--' + layout;
       grade.innerHTML = projetos.map(function (p, i) {
-        return '<a class="projeto-item ' + f[i] + ' sobe' + (modoEdicao ? ' visivel' : '') + '" style="--d:' + ((i % 2) * 120) + 'ms" href="/projeto/?p=' +
-          encodeURIComponent(p.slug) + '"' + (modoEdicao ? ' data-projeto-slug="' + esc(p.slug) + '"' : '') + '>' +
+        return '<a class="projeto-item ' + f[i] + ' sobe' + (modoEdicao ? ' visivel' : '') + '" style="--d:' + ((i % 2) * 120) + 'ms" href="' + linkProjeto(p.slug) + '"' + (modoEdicao ? ' data-projeto-slug="' + esc(p.slug) + '"' : '') + '>' +
           '<span class="projeto-cab"><span class="projeto-nome">' + esc(p.titulo) + '</span>' + tagsHtml(p.tags) + '</span>' +
-          '<span class="projeto-card">' + midia(p.capa, '', '', p.capaCel) + '</span></a>';
+          '<span class="projeto-card">' + midia(p.capa, 'Capa do projeto ' + p.titulo, '', p.capaCel) + '</span></a>';
       }).join('');
       // capa em pé (mais alta que larga): centraliza o corte
       grade.querySelectorAll('.projeto-card img').forEach(function (img) {
@@ -480,7 +497,7 @@
   function desenharProjeto(projetos) {
     var alvo = document.querySelector('[data-projeto]');
     if (!alvo) return;
-    var slug = new URLSearchParams(location.search).get('p');
+    var slug = slugAtual();
     var idx = -1;
     projetos.forEach(function (p, i) { if (p.slug === slug) idx = i; });
     var nav = document.querySelector('[data-projeto-proximo]');
@@ -490,11 +507,11 @@
       return;
     }
     var p = projetos[idx];
-    document.title = p.titulo + ' · Oliva Design';
+    if (!doServidor) document.title = p.titulo + ' | Oliva Design';
     desenharMidiasProjeto(alvo, p);
     var prox = projetos[(idx + 1) % projetos.length];
     if (nav && prox && prox !== p) {
-      nav.href = '/projeto/?p=' + encodeURIComponent(prox.slug);
+      nav.href = linkProjeto(prox.slug);
       nav.querySelector('span').textContent = 'Próximo: ' + prox.titulo;
     } else if (nav) { nav.remove(); }
   }
@@ -514,7 +531,7 @@
     desenharGrade(projetos, layoutGrade(dados.blocos));
     desenharProjeto(projetos);
     if (pagina === 'projeto') {
-      var este = projetos.filter(function (p) { return p.slug === new URLSearchParams(location.search).get('p'); })[0];
+      var este = projetos.filter(function (p) { return p.slug === slugAtual(); })[0];
       if (este && este.id != null) pagina = 'projeto_' + este.id;
     }
     aplicarPagina((dados.blocos || {})['pagina.' + pagina]);

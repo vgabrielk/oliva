@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada | Oliva Design</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Oliva Design — design gráfico, identidade visual e direção de arte por Luisa Felix.">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/oliva/flor-aba.png">
+<link rel="apple-touch-icon" href="/assets/oliva/flor-icone-celular.png">
+<link rel="preload" href="/fonts/jakarta/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/oliva.css">
+<script>
+document.documentElement.classList.add('js');
+(function () {
+  // Abertura: aparece ao abrir ou atualizar o site. Só pula quando a pessoa
+  // clicou num link do próprio site (Projetos, Sobre, Contato...).
+  var interno = false;
+  try {
+    var nav = performance.getEntriesByType('navigation')[0];
+    var tipo = nav ? nav.type : 'navigate';
+    interno = tipo === 'navigate' && document.referrer && new URL(document.referrer).host === location.host;
+  } catch (e) {}
+  // Clique no menu, no logo ou num projeto: a cortina já subiu na página anterior
+  // (js/oliva.js) e aqui termina a transição, numa versão mais curta da abertura.
+  var transicao = false;
+  try {
+    var quando = Number(sessionStorage.getItem('olivaTransicao'));
+    sessionStorage.removeItem('olivaTransicao');
+    transicao = quando > 0 && Date.now() - quando < 15000;
+  } catch (e) {}
+  var reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var editando = /[?&]editar=1/.test(location.search) && window.parent !== window;
+  if (editando) document.documentElement.classList.add('modo-edicao');
+  if ((!interno || transicao) && !reduzir && !editando) document.documentElement.classList.add('com-abertura');
+  if (transicao && !reduzir && !editando) document.documentElement.classList.add('abertura-rapida');
+  // tema salvo no editor (cores e fontes): aplicado antes de desenhar para não piscar
+  try {
+    var t = JSON.parse(localStorage.getItem('olivaTema') || 'null');
+    if (t) for (var k in t) if (/^--[a-z-]+$/.test(k)) document.documentElement.style.setProperty(k, t[k]);
+  } catch (e) {}
+})();
+</script>
+</head>
+<body data-load="first-loading">
+<div id="loader" aria-hidden="true">
+  <div class="loader__curtain loader__curtain--light">
+    <div class="loader__logo-wrapper"><img src="/assets/oliva/logo-oliva.png" alt="" class="loader-brand-logo" data-img="logo"></div>
+  </div>
+  <div class="loader__curtain loader__curtain--dark">
+    <div class="loader__logo-wrapper"><img src="/assets/oliva/logo-oliva-branca.png" alt="" class="loader-brand-logo" data-img="logo_branca"></div>
+  </div>
+</div>
+<header class="site-header">
+  <a class="logo" href="/" aria-label="Oliva Design — início"><img src="/assets/oliva/logo-oliva.png" alt="Oliva Design" width="900" height="380" data-editavel-img="logo"></a>
+  <nav class="site-nav" aria-label="Principal">
+    <a href="/projetos/">Projetos</a>
+    <a href="/sobre/">Sobre</a>
+    <a href="/contato/">Contato</a>
+  </nav>
+</header>
+<main data-pagina="">
+<section class="bloco fundo-lima ar-muito"><div class="bloco-dentro bl-chamada">
+  <h1 class="bl-titulo tam-g">Essa página não existe</h1>
+  <p class="bl-texto">O endereço pode ter mudado. Os projetos continuam todos aqui.</p>
+  <a class="bl-botao" href="/projetos/">Ver projetos</a>
+</div></section>
+</main>
+<footer class="rodape-final"><span data-editavel="rodape.esquerda">© 2026 Oliva Design · Luisa Felix</span><span data-editavel="rodape.direita">Todos os direitos reservados.</span></footer>
+<script src="/js/supabase-config.js"></script>
+<script src="/js/oliva-dados.js"></script>
+<script src="/js/blocos.js"></script>
+<script src="/js/oliva.js"></script>
+</body>
+</html>

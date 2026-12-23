@@ -1,3 +1,13 @@
 {
-  "trailingSlash": true
+  "trailingSlash": true,
+  "functions": {
+    "api/*.mjs": { "includeFiles": "{index.html,404.html,projetos/index.html,sobre/index.html,contato/index.html,projeto/index.html,js/blocos.js,js/supabase-config.js}" }
+  },
+  "rewrites": [{ "source": "/sitemap.xml", "destination": "/api/sitemap" }],
+  "headers": [
+    { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
+    { "source": "/admin/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }
+  ]
 }

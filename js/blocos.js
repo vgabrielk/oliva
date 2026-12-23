@@ -229,6 +229,30 @@ window.OlivaBlocos = (function () {
     espaco: function (b) { return '<div class="bl-espaco alt-' + (/^[pmg]$/.test(b.alt) ? b.alt : 'm') + '">' + (b.linha ? '<hr>' : '') + '</div>'; }
   };
 
+  // -------------------------------------------------------------------
+  //  GOOGLE: textos padrão de cada página (servidor e painel usam os mesmos)
+  // -------------------------------------------------------------------
+  var PADRAO = {
+    inicio: ['Oliva Design | Identidade visual e design gráfico por Luisa Felix', 'Identidade visual, embalagens, campanhas e direção de arte por Luisa Felix, designer gráfico. Conheça os projetos da Oliva Design e entre em contato.'],
+    projetos: ['Projetos de identidade visual e design gráfico | Oliva Design', 'Portfólio da Oliva Design: projetos de identidade visual, design de stands, campanhas e artes gráficas criados por Luisa Felix.'],
+    sobre: ['Sobre Luisa Felix, designer gráfico | Oliva Design', 'Conheça Luisa Felix, designer gráfico por trás da Oliva Design, e os serviços de estratégia, marca e desdobramento.'],
+    contato: ['Contato | Oliva Design', 'Fale com Luisa Felix, da Oliva Design, sobre identidade visual, embalagem, campanha ou direção de arte. Envie uma mensagem pelo site ou WhatsApp.']
+  };
+  function linha(t) { return String(t || '').replace(/[*_]+/g, '').replace(/\s+/g, ' ').trim(); }
+  function cortar(t, n) {
+    t = linha(t); if (t.length <= n) return t;
+    var c = t.slice(0, n - 1); return c.slice(0, Math.max(c.lastIndexOf(' '), n - 30)).replace(/[\s,.;:–-]+$/, '') + '…';
+  }
+  // título e descrição usados quando ela não escreve os dela na aba Google
+  function seoPadrao(o) {
+    if (!o.projeto) { var x = PADRAO[o.rota] || PADRAO.inicio; return { titulo: x[0], descricao: x[1] }; }
+    var p = o.projeto, tags = p.tags || [], nome = linha(p.titulo);
+    return {
+      titulo: nome + (tags.length ? ': ' + tags[0] : '') + ' | Oliva Design',
+      descricao: cortar(p.descricao || nome + ', projeto' + (tags.length ? ' de ' + tags.join(', ').toLowerCase() : '') + ' por Luisa Felix, da Oliva Design.', 160)
+    };
+  }
+
   function html(b, editando) {
     ed = !!editando;
     var dentro = RENDER[b.tipo] ? RENDER[b.tipo](b) : '';
@@ -243,7 +267,7 @@ window.OlivaBlocos = (function () {
 
   return {
     FONTES: FONTES, registrarProprias: registrarProprias, usarFonte: usarFonte,
-    NOMES: NOMES, nativasDe: nativasDe, normalizar: normalizar, html: html, rico: rico, ehVideo: ehVideo, embed: embed, urlLink: urlLink,
+    NOMES: NOMES, nativasDe: nativasDe, normalizar: normalizar, html: html, linha: linha, cortar: cortar, seoPadrao: seoPadrao, rico: rico, ehVideo: ehVideo, embed: embed, urlLink: urlLink,
     definirMidia: function (f) { midia = f; }
   };
 })();

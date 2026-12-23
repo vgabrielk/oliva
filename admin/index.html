@@ -144,6 +144,7 @@
                 <button type="button" role="tab" class="active" aria-selected="true" data-aba="pagina">Página</button>
                 <button type="button" role="tab" aria-selected="false" data-aba="projetos">Projetos</button>
                 <button type="button" role="tab" aria-selected="false" data-aba="estilo">Estilo</button>
+                <button type="button" role="tab" aria-selected="false" data-aba="google">Google</button>
               </div>
 
               <div class="aba" data-painel="pagina" id="es-lugar-site">
@@ -193,6 +194,20 @@
                     <div id="vis-proj-lista" class="vis-proj-lista"></div>
                     <button type="button" class="btn btn-secondary es-novo" id="vis-proj-novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo projeto</button>
                     <p class="muted small vis-dica">A ordem e o olho desta lista vão para o site na hora.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="aba hidden" data-painel="google" id="seo-lugar-site">
+                <div class="panel" id="seo-painel">
+                  <div class="panel-head"><h2>No Google e no WhatsApp</h2><p id="seo-sub"></p></div>
+                  <div class="panel-body seo">
+                    <div class="seo-previa" aria-hidden="true"><span id="seo-url"></span><strong id="seo-t"></strong><p id="seo-d"></p></div>
+                    <div class="field"><label for="seo-titulo">Título <span class="hint" id="seo-nt"></span></label><input id="seo-titulo" data-seo="titulo" maxlength="120"></div>
+                    <div class="field"><label for="seo-descricao">Descrição <span class="hint" id="seo-nd"></span></label><textarea id="seo-descricao" data-seo="descricao" rows="4" maxlength="320"></textarea></div>
+                    <div class="field"><label>Imagem ao compartilhar <span class="hint">1200 × 630 px, opcional</span></label>
+                      <div class="midia-campo"><div class="midia-prev" id="seo-img"></div><div class="midia-acoes"><label class="btn btn-secondary">Enviar<input type="file" id="seo-envia" accept="image/*" hidden></label><button type="button" class="btn btn-ghost" id="seo-tira">Tirar</button></div></div></div>
+                    <p class="muted small vis-dica">Vazio usa o texto automático mostrado no campo. O Google pode levar dias para atualizar.</p>
                   </div>
                 </div>
               </div>
@@ -247,7 +262,7 @@
                 <div class="panel-body grid">
                   <div class="field col-12"><label for="pj-titulo">Nome do projeto</label><input id="pj-titulo" name="titulo" required maxlength="120"></div>
                   <div class="field col-12">
-                    <label for="pj-slug">Endereço <span class="hint">site/projeto/?p=…</span></label>
+                    <label for="pj-slug">Endereço <span class="hint">site/projetos/…</span></label>
                     <input id="pj-slug" name="slug" required maxlength="80">
                   </div>
                   <div class="field col-12">
@@ -316,6 +331,7 @@
               </div>
 
               <div id="es-lugar-projeto"></div>
+              <div id="seo-lugar-projeto"></div>
               <p class="muted small hidden" id="pj-sem-blocos">Salve o projeto para poder adicionar blocos nesta página.</p>
 
               <div class="panel">
