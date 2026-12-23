@@ -103,3 +103,13 @@ A tabela `site_blocos` guarda o que for editado na aba **Editar site**: textos d
 - `js/blocos.js`: desenho dos blocos e biblioteca de fontes (site e painel). `admin/tipos.js`: campos de cada bloco no painel. `js/editor.js` e `css/editor.css`: ferramentas da prévia, só carregadas no painel.
 - **Fontes**: 25 prontas em `fonts/biblioteca/` (licença OFL) mais as enviadas pela cliente (`site_blocos`, chave `fontes`; arquivos no Storage, pasta `fontes/`).
 - **Painel**: desfazer/refazer (Ctrl+Z / Ctrl+Shift+Z), Ctrl+S publica, rascunho guardado no navegador, fotos acima de 1,2 MB viram WebP com até 2800 px.
+
+## Google / SEO (23/12/2026)
+
+- As páginas chegam **prontas do servidor** (título, descrição, imagem de compartilhamento, dados estruturados e textos): `middleware.js` direciona para `api/pagina.mjs`; o `js/oliva.js` assume depois. O que for publicado no painel aparece para o Google em cerca de 1 minuto.
+- Cada projeto tem endereço próprio: `/projetos/<nome>/`. Os antigos `/projeto/?p=<nome>` redirecionam (301).
+- **Aba Google no painel** (e dentro de cada projeto): título, descrição e imagem de compartilhamento, com prévia. Fica em `site_blocos`, chave `seo`. Vazio = texto automático.
+- `/sitemap.xml` é gerado de `api/sitemap.mjs`; `robots.txt`, `404.html` e `vercel.json` completam.
+- `google7138c33e6d41fd98.html` comprova o site no Search Console: **não apagar**.
+- `.vercelignore` tira do ar arquivos do site antigo; eles continuam no repositório.
+- **Domínio próprio**: ao ligar na Vercel, os endereços oficiais passam para ele sozinhos. Depois, criar a nova propriedade no Search Console, trocar o endereço do sitemap em `robots.txt` e reenviar o sitemap.
