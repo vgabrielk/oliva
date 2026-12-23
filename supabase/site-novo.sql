@@ -103,3 +103,9 @@ where not exists (select 1 from public.projetos);
 alter table public.projetos add column if not exists layout text not null default 'empilhado';
 alter table public.projetos drop constraint if exists projetos_layout_check;
 alter table public.projetos add constraint projetos_layout_check check (layout in ('empilhado', 'colunas', 'destaque'));
+
+-- ---------------------------------------------------------------------
+-- 6. Tags e texto de cada projeto (dezembro/2026)
+-- ---------------------------------------------------------------------
+alter table public.projetos add column if not exists tags text[] not null default '{}';
+alter table public.projetos add column if not exists descricao text not null default '';

@@ -83,3 +83,9 @@ A tabela `site_blocos` guarda o que for editado na aba **Editar site**: textos d
 - **Transição entre páginas**: clicar em qualquer link interno sobe a cortina com a logo (`js/oliva.js`, bloco "Transição ao trocar de página").
 - **Flor** no mouse e no ícone da aba: `assets/oliva/flor-*.png`.
 - Versão anterior em `backup-antes-ajustes-2026-12-22/`.
+
+## Portfólio (23/12/2026)
+
+- Projetos em **retângulos iguais**, um embaixo do outro, com **nome e tags** em cima. O padrão da grade agora é Lista (dá para trocar em Editar site → Portfólio).
+- Página do projeto: 1ª imagem (mais comprida no celular), depois nome, tags e texto, depois as outras imagens.
+- Tags e texto são escritos no painel, dentro de cada projeto (colunas `tags` e `descricao` da tabela `projetos`).

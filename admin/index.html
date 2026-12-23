@@ -198,6 +198,14 @@
                     <label for="pj-slug">Endereço <span class="hint">site/projeto/?p=…</span></label>
                     <input id="pj-slug" name="slug" required maxlength="80">
                   </div>
+                  <div class="field col-12">
+                    <label for="pj-tags">Tags <span class="hint">Separe com vírgula. Até 6.</span></label>
+                    <input id="pj-tags" name="tags" maxlength="250" placeholder="Identidade visual, Embalagem">
+                  </div>
+                  <div class="field col-12">
+                    <label for="pj-descricao">Texto do projeto <span class="hint">Aparece depois da 1ª imagem</span></label>
+                    <textarea id="pj-descricao" name="descricao" rows="7" maxlength="5000" placeholder="Conte sobre o projeto. Pule uma linha para começar outro parágrafo."></textarea>
+                  </div>
                   <div class="field col-12 pj-linha"><label for="pj-ativo">Visível no site</label><label class="switch"><input type="checkbox" id="pj-ativo" name="ativo" checked><span></span></label></div>
                 </div>
               </div>
@@ -216,7 +224,7 @@
               </div>
 
               <div class="panel">
-                <div class="panel-head"><h2>Imagens da página</h2><p>Escolha o layout e a ordem das imagens.</p></div>
+                <div class="panel-head"><h2>Imagens da página</h2><p>A 1ª imagem abre a página e fica mais comprida no celular. O layout vale para as outras.</p></div>
                 <div class="panel-body">
                   <div class="layout-opcoes" role="radiogroup" aria-label="Layout da página do projeto" id="pj-layout">
                   <label class="layout-op"><input type="radio" name="pj-layout" value="empilhado"><span class="mini mini-lista"><i class="l"></i><i class="l"></i></span><span>Empilhado</span></label>

@@ -37,7 +37,7 @@
       return fetch(base + q, { headers: h }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
     }
     var pedido = Promise.all([
-      get('projetos?ativo=eq.true&select=slug,titulo,capa_url,midias,na_hero,hero_url,layout&order=ordem.asc,id.asc'),
+      get('projetos?ativo=eq.true&select=*&order=ordem.asc,id.asc'),
       get('site_novo?id=eq.1&select=email,whatsapp,instagram,linkedin').catch(function () { return []; }),
       get('site_blocos?select=chave,valor').catch(function () { return null; })
     ]).then(function (r) {
@@ -51,7 +51,8 @@
         blocos: blocos, blocosDoBanco: doBanco,
         projetos: lista.map(function (p) {
           return { slug: p.slug, titulo: p.titulo, capa: p.capa_url, layout: p.layout,
-            midias: p.midias || [], naHero: !!p.na_hero, hero: p.hero_url };
+            midias: p.midias || [], naHero: !!p.na_hero, hero: p.hero_url,
+            tags: p.tags || [], descricao: p.descricao || '' };
         }),
         contato: c ? { email: c.email, whatsapp: c.whatsapp, instagram: c.instagram, linkedin: c.linkedin } : D.contato
       };
@@ -251,13 +252,19 @@
   }
 
   // =================================================================
-  //  GRADE DO PORTFÓLIO — 3 layouts escolhidos no editor
+  //  GRADE DO PORTFÓLIO — 3 layouts escolhidos no editor (padrão: lista)
   //  alternado: banner, 2 quadrados, banner... | grade: 2 colunas | lista: 1 coluna
   // =================================================================
   var LAYOUTS_GRADE = ['alternado', 'grade', 'lista'];
   var LAYOUTS_PROJETO = ['empilhado', 'colunas', 'destaque'];
   var projetosAtuais = [];
-  function layoutGrade(b) { var v = b && b['layout.grade']; return LAYOUTS_GRADE.indexOf(v) >= 0 ? v : 'alternado'; }
+  function layoutGrade(b) { var v = b && b['layout.grade']; return LAYOUTS_GRADE.indexOf(v) >= 0 ? v : 'lista'; }
+
+  function tagsHtml(tags) {
+    var t = (tags || []).filter(function (x) { return String(x || '').trim(); });
+    if (!t.length) return '';
+    return '<span class="projeto-tags">' + t.map(function (x) { return '<span class="projeto-tag">' + esc(x) + '</span>'; }).join('') + '</span>';
+  }
 
   function formatosGrade(n, layout) {
     var f = [];
@@ -278,32 +285,49 @@
     document.querySelectorAll('[data-grade-projetos]').forEach(function (grade) {
       grade.className = 'grade-projetos grade--' + layout;
       grade.innerHTML = projetos.map(function (p, i) {
-        return '<a class="projeto-card ' + f[i] + ' sobe' + (modoEdicao ? ' visivel' : '') + '" style="--d:' + ((i % 2) * 120) + 'ms" href="/projeto/?p=' +
-          encodeURIComponent(p.slug) + '" aria-label="' + esc(p.titulo) + '"' + (modoEdicao ? ' data-projeto-slug="' + esc(p.slug) + '"' : '') + '>' +
-          midia(p.capa, p.titulo) + '</a>';
+        return '<a class="projeto-item ' + f[i] + ' sobe' + (modoEdicao ? ' visivel' : '') + '" style="--d:' + ((i % 2) * 120) + 'ms" href="/projeto/?p=' +
+          encodeURIComponent(p.slug) + '"' + (modoEdicao ? ' data-projeto-slug="' + esc(p.slug) + '"' : '') + '>' +
+          '<span class="projeto-cab"><span class="projeto-nome">' + esc(p.titulo) + '</span>' + tagsHtml(p.tags) + '</span>' +
+          '<span class="projeto-card">' + midia(p.capa, '') + '</span></a>';
       }).join('');
+      // capa em pé (mais alta que larga): centraliza o corte
+      grade.querySelectorAll('.projeto-card img').forEach(function (img) {
+        function ver() { img.classList.toggle('em-pe', img.naturalHeight > img.naturalWidth); }
+        if (img.complete) ver(); else img.addEventListener('load', ver);
+      });
     });
   }
 
   // =================================================================
   //  PÁGINA DE UM PROJETO — 3 layouts por projeto
-  //  empilhado: um embaixo do outro | colunas: duas colunas | destaque: 1 grande + 2 lado a lado
+  //  Sempre: 1ª imagem grande (no celular, mais comprida), depois nome, tags e texto.
+  //  O layout vale para as outras imagens:
+  //  empilhado: um embaixo do outro | colunas: duas colunas | destaque: 2 lado a lado + 1 grande
   // =================================================================
+  function textoProjeto(p) {
+    var pars = String(p.descricao || '').trim().split(/\n\s*\n/).filter(Boolean);
+    return '<div class="projeto-texto sobe largo' + (modoEdicao ? ' visivel' : '') + '">' +
+      '<div class="projeto-texto-cab"><h1>' + esc(p.titulo || 'Projeto') + '</h1>' + tagsHtml(p.tags) + '</div>' +
+      (pars.length ? '<div class="projeto-descricao">' + pars.map(function (t) { return '<p>' + textoHtml(t.trim()) + '</p>'; }).join('') + '</div>' : '') +
+      '</div>';
+  }
+
   function desenharMidiasProjeto(alvo, p) {
     var layout = LAYOUTS_PROJETO.indexOf(p.layout) >= 0 ? p.layout : 'empilhado';
     var meds = (p.midias && p.midias.length) ? p.midias : (p.capa ? [p.capa] : []);
     alvo.className = 'projeto-midias projeto--' + layout;
     if (!meds.length) {
-      alvo.innerHTML = modoEdicao ? '<p class="projeto-vazio">Adicione imagens no painel ao lado.</p>' : '';
+      alvo.innerHTML = (modoEdicao ? '<p class="projeto-vazio largo">Adicione imagens no painel ao lado.</p>' : '') + textoProjeto(p);
       return;
     }
     alvo.innerHTML = meds.map(function (u, i) {
-      var largo = layout === 'empilhado' || (layout === 'destaque' && i % 3 === 0) ||
+      var largo = i === 0 || layout === 'empilhado' || (layout === 'destaque' && i % 3 === 0) ||
         // sobrou uma sozinha no fim: ocupa a largura toda
-        (layout === 'colunas' && i === meds.length - 1 && meds.length % 2 === 1) ||
+        (layout === 'colunas' && i === meds.length - 1 && i % 2 === 1) ||
         (layout === 'destaque' && i === meds.length - 1 && i % 3 === 1);
-      return '<div class="sobe midia-bloco' + (largo ? ' largo' : '') + (modoEdicao ? ' visivel' : '') + '">' +
-        midia(u, (p.titulo || 'Projeto') + ' — imagem ' + (i + 1), i === 0 ? 'loading="eager" fetchpriority="high"' : '') + '</div>';
+      return '<div class="sobe midia-bloco' + (i === 0 ? ' primeira' : '') + (largo ? ' largo' : '') + (modoEdicao ? ' visivel' : '') + '">' +
+        midia(u, (p.titulo || 'Projeto') + ' — imagem ' + (i + 1), i === 0 ? 'fetchpriority="high"' : '') + '</div>' +
+        (i === 0 ? textoProjeto(p) : '');
     }).join('');
   }
 
@@ -321,8 +345,6 @@
     }
     var p = projetos[idx];
     document.title = p.titulo + ' · Oliva Design';
-    var h = document.querySelector('[data-projeto-titulo]');
-    if (h) h.textContent = p.titulo;
     desenharMidiasProjeto(alvo, p);
     var prox = projetos[(idx + 1) % projetos.length];
     if (nav && prox && prox !== p) {

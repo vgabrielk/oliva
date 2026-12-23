@@ -487,14 +487,14 @@ $$('[data-pag]').forEach((b) => b.addEventListener('click', () => {
 }));
 
 // layout da grade do portfólio (salvo junto com "Salvar e publicar")
-const layoutGradeAtual = () => visValor('layout.grade') || 'alternado';
+const layoutGradeAtual = () => visValor('layout.grade') || 'lista';
 function marcarLayoutGrade() {
   const r = $(`#vis-layout-grade input[value="${layoutGradeAtual()}"]`);
   if (r) r.checked = true;
 }
 $('#vis-layout-grade').addEventListener('change', (e) => {
   const v = e.target.value;
-  if (v === (visSalvos['layout.grade'] || 'alternado')) delete visPend['layout.grade']; else visPend['layout.grade'] = v;
+  if (v === (visSalvos['layout.grade'] || 'lista')) delete visPend['layout.grade']; else visPend['layout.grade'] = v;
   if (!['/', '/projetos/'].includes(visPagina) || pj) {
     toast('Abrindo a página Projetos para mostrar o layout');
     if (pj) fecharProjeto(false);
@@ -658,6 +658,8 @@ $('#vis-proj-lista').addEventListener('click', async (e) => {
 
 // ----- editor de um projeto no painel lateral
 const LAYOUT_PADRAO = 'empilhado';
+// "Identidade visual, Embalagem" → ['Identidade visual', 'Embalagem'] (até 6, sem repetir)
+const lerTags = (t) => [...new Set(String(t || '').split(',').map((x) => x.trim().slice(0, 40)).filter(Boolean))].slice(0, 6);
 function pjSnapshot() { return JSON.stringify(pj); }
 const pjSujo = () => !!pj && pjSnapshot() !== pjOriginal;
 
@@ -688,7 +690,7 @@ function renderPjMidias() {
 
 // manda o rascunho para a prévia (a página do projeto redesenha na hora)
 function pjPrevia() {
-  enviarFrame({ tipo: 'projeto', projeto: { titulo: pj.titulo, midias: pj.midias, capa: pj.capa_url, layout: pj.layout } });
+  enviarFrame({ tipo: 'projeto', projeto: { titulo: pj.titulo, midias: pj.midias, capa: pj.capa_url, layout: pj.layout, tags: pj.tags, descricao: pj.descricao } });
   visMarcar();
 }
 
@@ -696,12 +698,15 @@ function abrirProjeto(p = null) {
   if (pjSujo() && !confirm('Descartar as alterações do projeto aberto?')) return;
   pj = p
     ? { id: p.id, titulo: p.titulo, slug: p.slug, ativo: p.ativo, capa_url: p.capa_url || '', hero_url: p.hero_url || '',
-        na_hero: !!p.na_hero, midias: [...(p.midias || [])], layout: p.layout || LAYOUT_PADRAO }
-    : { id: null, titulo: '', slug: '', ativo: true, capa_url: '', hero_url: '', na_hero: false, midias: [], layout: LAYOUT_PADRAO };
+        na_hero: !!p.na_hero, midias: [...(p.midias || [])], layout: p.layout || LAYOUT_PADRAO,
+        tags: [...(p.tags || [])], descricao: p.descricao || '' }
+    : { id: null, titulo: '', slug: '', ativo: true, capa_url: '', hero_url: '', na_hero: false, midias: [], layout: LAYOUT_PADRAO, tags: [], descricao: '' };
   pjOriginal = pjSnapshot();
   pjSlugManual = !!p;
   pjForm.elements.titulo.value = pj.titulo;
   pjForm.elements.slug.value = pj.slug;
+  pjForm.elements.tags.value = pj.tags.join(', ');
+  pjForm.elements.descricao.value = pj.descricao;
   pjForm.elements.ativo.checked = pj.ativo;
   pjForm.elements.na_hero.checked = pj.na_hero;
   pjForm.querySelector(`input[name="pj-layout"][value="${pj.layout}"]`).checked = true;
@@ -740,10 +745,12 @@ pjForm.addEventListener('input', (e) => {
     if (!pjSlugManual) { pj.slug = slugTitulo(pj.titulo); pjForm.elements.slug.value = pj.slug; }
   }
   if (n === 'slug') { pjSlugManual = true; pj.slug = e.target.value; }
+  if (n === 'tags') pj.tags = lerTags(e.target.value);
+  if (n === 'descricao') pj.descricao = e.target.value;
   if (n === 'ativo') pj.ativo = e.target.checked;
   if (n === 'na_hero') { pj.na_hero = e.target.checked; $('#pj-hero-campo').classList.toggle('apagado', !pj.na_hero); }
   if (n === 'pj-layout') pj.layout = e.target.value;
-  if (['titulo', 'pj-layout'].includes(n)) pjPrevia(); else visMarcar();
+  if (['titulo', 'tags', 'descricao', 'pj-layout'].includes(n)) pjPrevia(); else visMarcar();
 });
 pjForm.elements.slug.addEventListener('blur', (e) => { if (pj) { pj.slug = slugTitulo(e.target.value); e.target.value = pj.slug; visMarcar(); } });
 pjForm.addEventListener('submit', (e) => e.preventDefault());
@@ -836,7 +843,8 @@ async function salvarProjeto() {
   }
   const capa = pj.capa_url || pj.midias[0] || '';
   if (!capa) throw new Error('Adicione uma capa ou pelo menos uma imagem na página.');
-  const row = { titulo, slug: slugV, ativo: pj.ativo, capa_url: capa, hero_url: pj.hero_url, midias: pj.midias, na_hero: pj.na_hero, layout: pj.layout };
+  const row = { titulo, slug: slugV, ativo: pj.ativo, capa_url: capa, hero_url: pj.hero_url, midias: pj.midias, na_hero: pj.na_hero, layout: pj.layout,
+    tags: pj.tags, descricao: pj.descricao.trim() };
   const novo = !pj.id;
   if (novo) row.ordem = projetos.reduce((mx, p) => Math.max(mx, p.ordem), 0) + 1;
   const q = novo
