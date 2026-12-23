@@ -58,10 +58,10 @@ document.documentElement.classList.add('js');
     <a href="/contato/">Contato</a>
   </nav>
 </header>
-<main>
+<main data-pagina="inicio">
 <h1 class="sr-only">Oliva Design — Luisa Felix, designer gráfico</h1>
-<section class="hero" data-hero aria-roledescription="carrossel" aria-label="Destaques"></section>
-<section class="sobre" id="sobre" aria-labelledby="sobre-titulo">
+<section class="hero" data-secao="hero" data-hero aria-roledescription="carrossel" aria-label="Destaques"></section>
+<section data-secao="sobre" class="sobre" id="sobre" aria-labelledby="sobre-titulo">
   <h2 class="sobre-titulo" id="sobre-titulo" data-linhas data-editavel="sobre.titulo">Por trás do Oliva,<br>ideias encontram forma.</h2>
   <p class="sobre-palavras" data-linhas data-editavel="sobre.palavras">Criativa<br>Autoral<br>Intuitiva</p>
   <div class="sobre-texto">
@@ -69,7 +69,7 @@ document.documentElement.classList.add('js');
     <p data-linhas data-editavel="sobre.texto2">Hoje, através do Oliva Design, busco transformar ideias em projetos visuais com identidade, intenção e significado.</p>
   </div>
 </section>
-<section class="servicos servicos--lavanda" aria-labelledby="servicos-titulo">
+<section data-secao="servicos" class="servicos servicos--lavanda" aria-labelledby="servicos-titulo">
   <h2 class="servicos-titulo" id="servicos-titulo" data-linhas data-editavel="servicos.titulo">Serviços &amp; Expertises</h2>
   <p class="servicos-intro" data-linhas data-editavel="servicos.intro">A Oliva transforma ideias em soluções visuais, explorando diferentes linguagens e possibilidades do design.<br>Cada projeto combina sensibilidade estética, criatividade e intenção para criar comunicações autênticas, funcionais e alinhadas aos objetivos de cada negócio.</p>
   <div class="servicos-lista">
@@ -78,11 +78,11 @@ document.documentElement.classList.add('js');
     <article class="card-servico sobe" style="--d:240ms"><h3 data-editavel="servicos.c3.titulo">Desdobramento</h3><p data-editavel="servicos.c3.texto">Campanhas, Embalagens, Materiais de PDV, Materiais Impressos, Eventos, Materiais Promocionais e Direção de Arte.</p></article>
   </div>
 </section>
-<section class="portfolio" id="projetos" aria-label="Projetos">
+<section data-secao="portfolio" class="portfolio" id="projetos" aria-label="Projetos">
   <h2 class="sr-only">Projetos</h2>
   <div class="grade-projetos" data-grade-projetos></div>
 </section>
-<section class="contato" id="contato" aria-labelledby="contato-titulo">
+<section data-secao="contato" class="contato" id="contato" aria-labelledby="contato-titulo">
   <h2 class="sr-only" id="contato-titulo">Contato</h2>
   <div class="sobe">
     <div class="contato-logo"><img src="/assets/oliva/logo-oliva.png" alt="Oliva Design" width="900" height="380" loading="lazy" data-editavel-img="logo"></div>
@@ -108,6 +108,7 @@ document.documentElement.classList.add('js');
 <footer class="rodape-final"><span data-editavel="rodape.esquerda">© 2026 Oliva Design · Luisa Felix</span><span data-editavel="rodape.direita">Todos os direitos reservados.</span></footer>
 <script src="/js/supabase-config.js"></script>
 <script src="/js/oliva-dados.js"></script>
+<script src="/js/blocos.js"></script>
 <script src="/js/oliva.js"></script>
 </body>
 </html>

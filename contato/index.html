@@ -58,8 +58,8 @@ document.documentElement.classList.add('js');
     <a href="/contato/" aria-current="page">Contato</a>
   </nav>
 </header>
-<main>
-<section class="contato contato--pagina" id="contato" aria-labelledby="contato-titulo">
+<main data-pagina="contato">
+<section data-secao="contato" class="contato contato--pagina" id="contato" aria-labelledby="contato-titulo">
   <h1 class="sr-only" id="contato-titulo">Contato</h1>
   <div class="sobe">
     <div class="contato-logo"><img src="/assets/oliva/logo-oliva.png" alt="Oliva Design" width="900" height="380" loading="lazy" data-editavel-img="logo"></div>
@@ -85,6 +85,7 @@ document.documentElement.classList.add('js');
 <footer class="rodape-final"><span data-editavel="rodape.esquerda">© 2026 Oliva Design · Luisa Felix</span><span data-editavel="rodape.direita">Todos os direitos reservados.</span></footer>
 <script src="/js/supabase-config.js"></script>
 <script src="/js/oliva-dados.js"></script>
+<script src="/js/blocos.js"></script>
 <script src="/js/oliva.js"></script>
 </body>
 </html>

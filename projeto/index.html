@@ -58,15 +58,15 @@ document.documentElement.classList.add('js');
     <a href="/contato/">Contato</a>
   </nav>
 </header>
-<main>
-<article class="projeto-pagina">
+<main data-pagina="projeto">
+<article class="projeto-pagina" data-secao="conteudo">
   <div class="projeto-midias" data-projeto></div>
-  <nav class="projeto-nav" aria-label="Navegação entre projetos">
-    <a class="link-seta" href="/projetos/"><span>← Todos os projetos</span></a>
-    <a class="link-seta" href="/projetos/" data-projeto-proximo><span>Próximo projeto</span> →</a>
-  </nav>
 </article>
-<section class="contato" id="contato" aria-labelledby="contato-titulo">
+<nav class="projeto-nav" data-secao="navegacao" aria-label="Navegação entre projetos">
+  <a class="link-seta" href="/projetos/"><span>← Todos os projetos</span></a>
+  <a class="link-seta" href="/projetos/" data-projeto-proximo><span>Próximo projeto</span> →</a>
+</nav>
+<section data-secao="contato" class="contato" id="contato" aria-labelledby="contato-titulo">
   <h2 class="sr-only" id="contato-titulo">Contato</h2>
   <div class="sobe">
     <div class="contato-logo"><img src="/assets/oliva/logo-oliva.png" alt="Oliva Design" width="900" height="380" loading="lazy" data-editavel-img="logo"></div>
@@ -92,6 +92,7 @@ document.documentElement.classList.add('js');
 <footer class="rodape-final"><span data-editavel="rodape.esquerda">© 2026 Oliva Design · Luisa Felix</span><span data-editavel="rodape.direita">Todos os direitos reservados.</span></footer>
 <script src="/js/supabase-config.js"></script>
 <script src="/js/oliva-dados.js"></script>
+<script src="/js/blocos.js"></script>
 <script src="/js/oliva.js"></script>
 </body>
 </html>

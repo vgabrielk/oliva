@@ -95,3 +95,11 @@ A tabela `site_blocos` guarda o que for editado na aba **Editar site**: textos d
 - O banner agora é **separado do portfólio**: Editar site → Banner do topo. Aceita imagens e vídeos, uma versão para computador e outra para celular, link opcional para um projeto e o tempo de troca. Fica em `site_blocos`, chave `banner`.
 - A estrela ★ dos projetos saiu. Enquanto o banner não for editado, o site usa os projetos que já estavam marcados (`na_hero`).
 - Cada projeto pode ter capa e 1ª imagem próprias para o celular (`capa_celular_url`, `abertura_celular_url`).
+
+## Construtor de páginas e fontes (23/12/2026)
+
+- **Blocos** em qualquer página e dentro de cada projeto: texto, imagem, imagem + texto, galeria, vídeo, chamada com botão, depoimento, perguntas, logos, letreiro e espaço. Dá para arrastar, duplicar, esconder e excluir. As seções originais também mudam de ordem e podem ser escondidas.
+- Cada página fica em `site_blocos`, chave `pagina.<nome>` (projetos: `pagina.projeto_<id>`), em JSON. Chave vazia ou ausente = página original.
+- `js/blocos.js`: desenho dos blocos e biblioteca de fontes (site e painel). `admin/tipos.js`: campos de cada bloco no painel. `js/editor.js` e `css/editor.css`: ferramentas da prévia, só carregadas no painel.
+- **Fontes**: 25 prontas em `fonts/biblioteca/` (licença OFL) mais as enviadas pela cliente (`site_blocos`, chave `fontes`; arquivos no Storage, pasta `fontes/`).
+- **Painel**: desfazer/refazer (Ctrl+Z / Ctrl+Shift+Z), Ctrl+S publica, rascunho guardado no navegador, fotos acima de 1,2 MB viram WebP com até 2800 px.

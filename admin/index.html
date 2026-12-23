@@ -101,7 +101,7 @@
         <header class="page-head">
           <div>
             <h1>Editar site</h1>
-            <p class="muted">Clique em um texto da prévia para escrever por cima, no logo para trocar, ou num projeto para editar as imagens dele.</p>
+            <p class="muted">Clique em qualquer parte da prévia para editar. O <strong>+</strong> entre as seções adiciona um bloco ali.</p>
           </div>
         </header>
 
@@ -117,9 +117,19 @@
             <button data-tela="celular">Celular</button>
           </div>
           <span class="spacer"></span>
+          <span class="vis-hist">
+            <button type="button" class="icon-btn" id="vis-desfazer" disabled title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+            <button type="button" class="icon-btn" id="vis-refazer" disabled title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+          </span>
           <span class="vis-status" id="vis-status">Tudo salvo</span>
           <button type="button" class="btn btn-ghost" id="vis-descartar" disabled>Descartar</button>
           <button type="button" class="btn btn-primary" id="vis-salvar" disabled>Salvar e publicar</button>
+        </div>
+
+        <div class="vis-rascunho hidden" id="vis-rascunho" role="status">
+          <span id="vis-rascunho-texto"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="vis-rascunho-sim">Continuar de onde parei</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="vis-rascunho-nao">Descartar</button>
         </div>
 
         <div class="vis-area">
@@ -130,9 +140,30 @@
           <aside class="vis-lado" aria-label="Painel de edição">
             <!-- MODO SITE -->
             <div id="vis-modo-site" class="vis-modo">
-            <div class="panel">
-              <div class="panel-head"><h2>Banner do topo</h2><p>Imagens e vídeos da página inicial. Não precisam estar no portfólio.</p></div>
-              <div class="panel-body">
+              <div class="abas" role="tablist" aria-label="O que editar">
+                <button type="button" role="tab" class="active" aria-selected="true" data-aba="pagina">Página</button>
+                <button type="button" role="tab" aria-selected="false" data-aba="projetos">Projetos</button>
+                <button type="button" role="tab" aria-selected="false" data-aba="estilo">Estilo</button>
+              </div>
+
+              <div class="aba" data-painel="pagina" id="es-lugar-site">
+                <!-- construtor: também é usado dentro de cada projeto (o painel é movido para lá) -->
+                <div id="es-painel">
+                  <div class="panel" id="es-estrutura">
+                    <div class="panel-head"><h2 id="es-titulo">Seções da página</h2><p>Arraste para mudar a ordem. Clique para editar.</p></div>
+                    <div class="panel-body">
+                      <div id="es-lista" class="es-lista"></div>
+                      <button type="button" class="btn btn-secondary es-novo" id="es-novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Adicionar bloco</button>
+                    </div>
+                  </div>
+                  <div class="panel hidden" id="es-editor">
+                    <div class="panel-head es-cab">
+                      <button type="button" class="link back" id="es-voltar">← Seções</button>
+                      <div class="es-cab-linha"><h2 id="es-nome"></h2><span class="es-acoes" id="es-acoes"></span></div>
+                    </div>
+                    <div class="panel-body">
+                      <div id="es-campos" class="es-campos"></div>
+                      <div id="es-hero" class="hidden">
                 <div id="bn-lista" class="bn-lista"></div>
                 <label class="btn btn-secondary bn-novo" id="bn-novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar imagem ou vídeo</span><input type="file" accept="image/*,video/*" multiple hidden></label>
                 <div class="bn-tempo">
@@ -140,38 +171,50 @@
                   <input type="range" id="bn-tempo" min="1.5" max="10" step="0.5">
                 </div>
                 <p class="muted small vis-dica">Computador: 2520 × 960 px. Celular: 1200 × 900 px. Vídeos passam inteiros, sem som, com até 50 MB.</p>
-              </div>
-            </div>
-            <div class="panel">
-              <div class="panel-head"><h2>Portfólio</h2><p>Layout da grade e lista de projetos. A ordem aqui é a ordem no site.</p></div>
-              <div class="panel-body">
+                      </div>
+                      <div id="es-portfolio" class="hidden">
                 <p class="vis-rotulo">Layout da grade</p>
                 <div class="layout-opcoes" role="radiogroup" aria-label="Layout da grade do portfólio" id="vis-layout-grade">
                   <label class="layout-op"><input type="radio" name="layout-grade" value="alternado"><span class="mini mini-alternado"><i class="l"></i><i></i><i></i></span><span>Alternado</span></label>
                   <label class="layout-op"><input type="radio" name="layout-grade" value="grade"><span class="mini mini-grade"><i></i><i></i><i></i><i></i></span><span>Grade</span></label>
                   <label class="layout-op"><input type="radio" name="layout-grade" value="lista"><span class="mini mini-lista"><i class="l"></i><i class="l"></i></span><span>Lista</span></label>
                 </div>
-                <div class="vis-proj-cab">
-                  <p class="vis-rotulo">Projetos</p>
-                  <button type="button" class="btn btn-secondary btn-sm" id="vis-proj-novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo projeto</button>
+                <button type="button" class="btn btn-secondary es-novo" data-ir-aba="projetos">Editar os projetos</button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div id="vis-proj-lista" class="vis-proj-lista"></div>
-                <p class="muted small vis-dica">Mudanças nesta lista são salvas na hora.</p>
               </div>
-            </div>
+
+              <div class="aba hidden" data-painel="projetos">
+                <div class="panel">
+                  <div class="panel-head"><h2>Projetos</h2><p>Arraste para mudar a ordem. Clique para editar.</p></div>
+                  <div class="panel-body">
+                    <div id="vis-proj-lista" class="vis-proj-lista"></div>
+                    <button type="button" class="btn btn-secondary es-novo" id="vis-proj-novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo projeto</button>
+                    <p class="muted small vis-dica">A ordem e o olho desta lista vão para o site na hora.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="aba hidden" data-painel="estilo">
+                <div class="panel">
+                  <div class="panel-head"><h2>Fontes</h2><p>Valem para o site todo. Cada bloco também pode ter a sua.</p></div>
+                  <div class="panel-body">
+                    <div class="field"><label>Títulos</label><button type="button" class="ft-botao" data-fonte-de="fonteTitulo"></button></div>
+                    <div class="field"><label>Nome dos projetos</label><button type="button" class="ft-botao" data-fonte-de="fonteProjeto"></button></div>
+                    <div class="field"><label>Textos</label><button type="button" class="ft-botao" data-fonte-de="fonteTexto"></button></div>
+                    <p class="vis-rotulo vis-rotulo-2">Suas fontes</p>
+                    <div id="ft-proprias" class="ft-proprias"></div>
+                    <label class="btn btn-secondary es-novo" id="ft-enviar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Enviar uma fonte</span><input type="file" accept=".woff2,.woff,.ttf,.otf" hidden></label>
+                    <p class="muted small vis-dica">Arquivos .ttf, .otf, .woff ou .woff2 que você tenha licença para usar no site.</p>
+                  </div>
+                </div>
             <div class="panel">
               <div class="panel-head"><h2>Cores</h2><p>Valem para o site todo.</p></div>
               <div class="panel-body vis-cores" id="vis-cores"></div>
               <p class="vis-aviso hidden" id="vis-contraste" role="status"></p>
               <div class="panel-foot"><button type="button" class="btn btn-ghost" id="vis-cores-reset">Voltar às cores da marca</button></div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-head"><h2>Fontes</h2></div>
-              <div class="panel-body grid">
-                <div class="field col-12"><label for="vis-fonte-titulo">Títulos</label><select id="vis-fonte-titulo"></select></div>
-                <div class="field col-12"><label for="vis-fonte-texto">Textos</label><select id="vis-fonte-texto"></select></div>
-              </div>
             </div>
 
             <div class="panel">
@@ -190,11 +233,8 @@
               </div>
             </div>
 
-            <div class="panel">
-              <div class="panel-body">
-                <button type="button" class="btn btn-ghost danger-text" id="vis-restaurar">Restaurar textos e visual originais</button>
+                <div class="panel"><div class="panel-body"><button type="button" class="btn btn-ghost danger-text" id="vis-restaurar">Restaurar textos e visual originais</button></div></div>
               </div>
-            </div>
             </div>
 
             <!-- MODO PROJETO -->
@@ -274,6 +314,9 @@
                   </div>
                 </div>
               </div>
+
+              <div id="es-lugar-projeto"></div>
+              <p class="muted small hidden" id="pj-sem-blocos">Salve o projeto para poder adicionar blocos nesta página.</p>
 
               <div class="panel">
                 <div class="panel-body"><button type="button" class="btn btn-ghost danger-text" id="pj-excluir">Excluir projeto</button></div>
@@ -402,8 +445,24 @@
     </form>
   </div>
 
+  <!-- Escolher um bloco novo -->
+  <dialog class="janela" id="bl-janela" aria-labelledby="bl-janela-t">
+    <div class="janela-cab"><h2 id="bl-janela-t">Adicionar bloco</h2><button type="button" class="icon-btn" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="bl-tipos" id="bl-tipos"></div>
+  </dialog>
+
+  <!-- Escolher uma fonte -->
+  <dialog class="janela" id="ft-janela" aria-labelledby="ft-janela-t">
+    <div class="janela-cab"><h2 id="ft-janela-t">Escolher fonte</h2><button type="button" class="icon-btn" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <input type="search" id="ft-busca" autofocus placeholder="Buscar fonte" aria-label="Buscar fonte">
+    <div class="ft-lista" id="ft-lista"></div>
+  </dialog>
+  <datalist id="links-internos"></datalist>
+
   <div id="toast" class="toast" role="status"></div>
 
+  <script src="/js/blocos.js"></script>
+  <script src="/admin/vendor/Sortable.min.js"></script>
   <script type="module" src="/admin/admin.js"></script>
 </body>
 </html>

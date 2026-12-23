@@ -51,6 +51,13 @@
   // =================================================================
   var C = D.contato || {};
 
+  function doBancoProjeto(p) {
+    return { id: p.id, slug: p.slug, titulo: p.titulo, capa: p.capa_url, layout: p.layout,
+        midias: p.midias || [], naHero: !!p.na_hero, hero: p.hero_url,
+        tags: p.tags || [], descricao: p.descricao || '',
+        capaCel: p.capa_celular_url || '', aberturaCel: p.abertura_celular_url || '' };
+  }
+
   function carregarDados() {
     var cfg = window.SUPABASE_CONFIG || {};
     if (!cfg.url || !cfg.anonKey || !window.fetch) return Promise.resolve(D);
@@ -72,12 +79,7 @@
       var c = r[1] && r[1][0];
       return {
         blocos: blocos, blocosDoBanco: doBanco,
-        projetos: lista.map(function (p) {
-          return { id: p.id, slug: p.slug, titulo: p.titulo, capa: p.capa_url, layout: p.layout,
-            midias: p.midias || [], naHero: !!p.na_hero, hero: p.hero_url,
-            tags: p.tags || [], descricao: p.descricao || '',
-            capaCel: p.capa_celular_url || '', aberturaCel: p.abertura_celular_url || '' };
-        }),
+        projetos: lista.map(doBancoProjeto),
         contato: c ? { email: c.email, whatsapp: c.whatsapp, instagram: c.instagram, linkedin: c.linkedin } : D.contato
       };
     });
@@ -129,12 +131,13 @@
               return '<button type="button" class="slide-ponto' + (i === 0 ? ' ativo' : '') + '" data-i="' + i + '" aria-label="Ver ' + (p.titulo ? esc(p.titulo) : 'banner ' + (i + 1)) + '"' +
                 (i === 0 ? ' aria-current="true"' : '') + '><span></span></button>';
             }).join('') + '</div>' +
+            '<button type="button" class="slide-pausa" aria-label="Pausar troca" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M9 6v12M15 6v12"/><path class="t" d="m9 6 9 6-9 6z"/></svg></button>' +
           '</div>'
         : '');
 
     var slides = hero.querySelectorAll('.slide');
     var pontos = hero.querySelectorAll('.slide-ponto');
-    var atual = 0, timer = null, pausado = false, ligado = true, comecou = false;
+    var atual = 0, timer = null, pausado = false, parado = false, ligado = true, comecou = false;
     var fim = window.AbortController ? new AbortController() : null;
     function ouvir(alvo, tipo, fn, op) { alvo.addEventListener(tipo, fn, Object.assign({}, op, fim ? { signal: fim.signal } : null)); }
     hero.__desligar = function () { ligado = false; clearTimeout(timer); hero.classList.remove('contando'); if (fim) fim.abort(); };
@@ -174,7 +177,7 @@
       comecou = true;
       clearTimeout(timer);
       hero.classList.remove('contando'); void hero.offsetWidth;
-      if (slides.length < 2 || pausado || reduzirMov) return;
+      if (slides.length < 2 || pausado || parado || reduzirMov) return;
       var ms = duracao();
       hero.style.setProperty('--slide-tempo', ms + 'ms');
       hero.classList.add('contando');
@@ -184,7 +187,15 @@
 
     ouvir(hero, 'click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      e.preventDefault(); ir(Number(b.dataset.i));
+      e.preventDefault();
+      if (b.classList.contains('slide-pausa')) {
+        parado = !parado;
+        b.setAttribute('aria-pressed', String(parado)); b.setAttribute('aria-label', parado ? 'Continuar troca' : 'Pausar troca');
+        var v = slides[atual].querySelector('video'); if (v) { if (parado) v.pause(); else v.play(); }
+        clearTimeout(timer); hero.classList.remove('contando'); if (!parado) agendar();
+        return;
+      }
+      ir(Number(b.dataset.i));
     });
     // pausa só com o mouse nos pontos ou navegando pelo teclado (o banner ocupa a
     // tela quase toda: pausar com o mouse em qualquer lugar dele travava a troca)
@@ -220,12 +231,8 @@
   // =================================================================
   //  TEXTOS, IMAGENS E TEMA EDITADOS NO EDITOR VISUAL (/admin)
   // =================================================================
-  var FONTES = {
-    jakarta: "'Jakarta', system-ui, sans-serif",
-    dmsans: "'DM Sans', system-ui, sans-serif",
-    grotesk: "'Space Grotesk', system-ui, sans-serif",
-    fraunces: "'Fraunces', Georgia, serif"
-  };
+  var B = window.OlivaBlocos;
+  B.definirMidia(midia);
   var CORES = ['--roxo', '--lima', '--lavanda', '--lima-abertura'];
 
   function textoHtml(v) { return esc(v).replace(/\n/g, '<br>'); }
@@ -245,11 +252,13 @@
     try { t = json ? JSON.parse(json) : null; } catch (e) { t = null; }
     var limpo = {};
     CORES.forEach(function (k) { raiz.removeProperty(k); });
-    raiz.removeProperty('--fonte-titulo'); raiz.removeProperty('--fonte-texto');
+    raiz.removeProperty('--fonte-titulo'); raiz.removeProperty('--fonte-texto'); raiz.removeProperty('--fonte-projeto');
     if (t) {
       CORES.forEach(function (k) { if (/^#[0-9a-f]{6}$/i.test(t[k] || '')) limpo[k] = t[k]; });
-      if (FONTES[t.fonteTitulo]) limpo['--fonte-titulo'] = FONTES[t.fonteTitulo];
-      if (FONTES[t.fonteTexto]) limpo['--fonte-texto'] = FONTES[t.fonteTexto];
+      [['fonteTitulo', '--fonte-titulo'], ['fonteTexto', '--fonte-texto'], ['fonteProjeto', '--fonte-projeto']].forEach(function (f) {
+        var css = t[f[0]] ? B.usarFonte(t[f[0]]) : '';
+        if (css) limpo[f[1]] = css;
+      });
       if (limpo['--lima'] && !limpo['--lima-abertura']) limpo['--lima-abertura'] = limpo['--lima'];
     }
     Object.keys(limpo).forEach(function (k) { raiz.setProperty(k, limpo[k]); });
@@ -260,6 +269,7 @@
   }
   function aplicarBlocos(b, doBanco) {
     if (!b) return;
+    if (doBanco || Object.prototype.hasOwnProperty.call(b, 'fontes')) B.registrarProprias(b.fontes);
     document.querySelectorAll('[data-editavel]').forEach(function (el) {
       var k = el.getAttribute('data-editavel');
       if (Object.prototype.hasOwnProperty.call(b, k)) aplicarTexto(el, b[k]);
@@ -269,11 +279,71 @@
     if (doBanco || Object.prototype.hasOwnProperty.call(b, 'tema')) aplicarTema(b.tema || '');
   }
 
+  // =================================================================
+  //  CONSTRUTOR: ordem das seções, seções escondidas e blocos novos
+  // =================================================================
+  var principal = document.querySelector('main');
+  var pagina = principal ? principal.dataset.pagina || '' : '';      // projeto vira "projeto_<id>"
+  var secoes = [];
+  function elemento(s) { return principal.querySelector(s.tipo ? '[data-bloco="' + s.id + '"]' : '[data-secao="' + s.id + '"]'); }
+
+  function aplicarPagina(json) {
+    if (!principal) return;
+    secoes = B.normalizar(json, pagina);
+    var vivos = {}, ativo = document.activeElement;
+    secoes.forEach(function (s) { if (s.tipo) vivos[s.id] = true; });
+    principal.querySelectorAll('[data-bloco]').forEach(function (el) { if (!vivos[el.dataset.bloco]) el.remove(); });
+    var depois = null;      // último elemento já no lugar
+    secoes.forEach(function (s) {
+      var el = elemento(s);
+      if (s.tipo) {
+        if (s.oculto && !modoEdicao) { if (el) el.remove(); return; }
+        var assinatura = JSON.stringify(s);
+        // só redesenha o bloco que mudou (e nunca o que está sendo digitado na prévia)
+        if (!el || (el.__assinatura !== assinatura && !(ativo && el.contains(ativo)))) {
+          var caixa = document.createElement('div');
+          caixa.innerHTML = B.html(s, modoEdicao);
+          var novo = caixa.firstElementChild;
+          if (!novo) { if (el) el.remove(); return; }
+          if (el) el.replaceWith(novo);
+          el = novo;
+          el.__assinatura = assinatura;
+        }
+      }
+      if (!el) return;
+      el.classList.toggle('secao-oculta', !!s.oculto);
+      var lugar = depois ? depois.nextElementSibling : principal.querySelector('[data-secao], [data-bloco]');
+      if (lugar !== el) { if (depois) depois.after(el); else principal.insertBefore(el, lugar); }
+      depois = el;
+    });
+  }
+
   // ---------- Modo edição: o site aberto dentro do editor do painel ----------
   var modoEdicao = document.documentElement.classList.contains('modo-edicao');
   function avisarPainel(msg) { if (modoEdicao) window.parent.postMessage(Object.assign({ oliva: true }, msg), location.origin); }
 
+  // como a página é sem nada salvo: usado pelo "desfazer" do painel
+  function guardarOriginais0() {
+    document.querySelectorAll('[data-editavel]').forEach(function (el) { el.__html0 = el.innerHTML; });
+    document.querySelectorAll('[data-editavel-img], [data-img]').forEach(function (el) { el.__src0 = el.getAttribute('src'); });
+  }
+  function aplicarEstado(b) {
+    document.querySelectorAll('[data-editavel]').forEach(function (el) {
+      if (!Object.prototype.hasOwnProperty.call(b, el.getAttribute('data-editavel')) && el.innerHTML !== el.__html0) el.innerHTML = el.__html0;
+    });
+    document.querySelectorAll('[data-editavel-img], [data-img]').forEach(function (el) {
+      if (!b[el.getAttribute('data-editavel-img') || el.getAttribute('data-img')]) el.setAttribute('src', el.__src0);
+    });
+    aplicarBlocos(b, true);
+    if (document.querySelector('[data-grade-projetos]')) desenharGrade(projetosAtuais, layoutGrade(b));
+    aplicarPagina(b['pagina.' + pagina]);
+  }
+
   function ligarModoEdicao() {
+    // ferramentas do construtor (contornos, botões de inserir): só no editor
+    window.OlivaEdicao = { avisar: avisarPainel, aplicarPagina: aplicarPagina, secoes: function () { return secoes; }, elemento: elemento, rico: B.rico };
+    var st = document.createElement('link'); st.rel = 'stylesheet'; st.href = '/css/editor.css'; document.head.appendChild(st);
+    var sc = document.createElement('script'); sc.src = '/js/editor.js'; document.body.appendChild(sc);
     var suportaTextoPuro = (function () { var d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only'; })();
     document.querySelectorAll('[data-linhas]').forEach(function (el) { el.classList.add('linhas', 'visivel'); });
     document.querySelectorAll('.sobe').forEach(function (el) { el.classList.add('visivel'); });
@@ -310,8 +380,13 @@
         if (m.blocos && m.blocos['layout.grade']) desenharGrade(projetosAtuais, layoutGrade(m.blocos));
       }
       var hero = document.querySelector('[data-hero]');
-      var bannerNovo = m.tipo === 'banner' ? m.banner : (m.tipo === 'blocos' && m.blocos ? m.blocos.banner : null);
+      var bannerNovo = m.tipo === 'banner' ? m.banner : ((m.tipo === 'blocos' || m.tipo === 'estado') && m.blocos ? (m.tipo === 'estado' ? m.blocos.banner || '' : m.blocos.banner) : null);
       if (hero && typeof bannerNovo === 'string') montarSlide(hero, lerBanner(bannerNovo, projetosAtuais));
+      if (m.tipo === 'estado') aplicarEstado(m.blocos || {});
+      if (m.tipo === 'pagina' && m.pagina === pagina) aplicarPagina(m.json);
+      if (m.tipo === 'blocos' && m.blocos && m.blocos['pagina.' + pagina] != null) aplicarPagina(m.blocos['pagina.' + pagina]);
+      if (m.tipo === 'projetos') { projetosAtuais = (m.projetos || []).map(doBancoProjeto); var g = document.querySelector('[data-grade-projetos]'); if (g) desenharGrade(projetosAtuais, (g.className.match(/grade--(\w+)/) || [])[1] || 'lista'); }
+      if (m.tipo === 'fontes') { B.registrarProprias(m.fontes); }
       if (m.tipo === 'tema') aplicarTema(m.tema);
       if (m.tipo === 'img') aplicarImagem(m.chave, m.url);
       if (m.tipo === 'grade' && LAYOUTS_GRADE.indexOf(m.layout) >= 0) desenharGrade(projetosAtuais, m.layout);
@@ -428,6 +503,7 @@
   //  DESENHA A PÁGINA COM OS DADOS
   // =================================================================
   function desenhar(dados) {
+    if (modoEdicao) guardarOriginais0();
     aplicarBlocos(dados.blocos, !!dados.blocosDoBanco);
     var projetos = dados.projetos || [];
 
@@ -437,6 +513,11 @@
     projetosAtuais = projetos;
     desenharGrade(projetos, layoutGrade(dados.blocos));
     desenharProjeto(projetos);
+    if (pagina === 'projeto') {
+      var este = projetos.filter(function (p) { return p.slug === new URLSearchParams(location.search).get('p'); })[0];
+      if (este && este.id != null) pagina = 'projeto_' + este.id;
+    }
+    aplicarPagina((dados.blocos || {})['pagina.' + pagina]);
 
     C = dados.contato || C;
     document.querySelectorAll('[data-email]').forEach(function (a) {
@@ -592,7 +673,7 @@
 
   var dadosProntos = carregarDados().then(function (dados) {
     desenhar(dados);
-    if (modoEdicao) { ligarModoEdicao(); avisarPainel({ tipo: 'pronto', blocos: dados.blocos || {} }); }
+    if (modoEdicao) { ligarModoEdicao(); avisarPainel({ tipo: 'pronto', pagina: pagina }); }
   });
   function iniciar() {
     // divide as linhas só depois de os textos do banco entrarem (evita piscar o texto antigo)
