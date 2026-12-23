@@ -76,3 +76,10 @@ A tabela `site_blocos` guarda o que for editado na aba **Editar site**: textos d
 - Cores e fontes ficam no painel ao lado. Se o roxo ficar difícil de ler sobre o fundo, aparece um aviso.
 - Nada vai para o ar até clicar em **Salvar e publicar**. **Descartar** desfaz o que não foi salvo.
 - **Restaurar textos e visual originais** apaga tudo da tabela e o site volta ao conteúdo do HTML.
+
+## Ajustes pedidos pela cliente (22/12/2026)
+
+- **Sobre** e **Serviços** com tamanhos e posições do PDF "SITE OLIVA" (variáveis `--fs-secao-titulo` e `--fs-secao-texto` em `css/oliva.css`).
+- **Transição entre páginas**: clicar em qualquer link interno sobe a cortina com a logo (`js/oliva.js`, bloco "Transição ao trocar de página").
+- **Flor** no mouse e no ícone da aba: `assets/oliva/flor-*.png`.
+- Versão anterior em `backup-antes-ajustes-2026-12-22/`.

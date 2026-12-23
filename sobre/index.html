@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sobre · Oliva Design</title>
 <meta name="description" content="Oliva Design — design gráfico, identidade visual e direção de arte por Luisa Felix.">
-<link rel="icon" href="/assets/oliva/favicon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/oliva/flor-aba.png">
+<link rel="apple-touch-icon" href="/assets/oliva/flor-icone-celular.png">
 <link rel="preload" href="/fonts/jakarta/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/oliva.css">
 <script>
@@ -19,10 +20,19 @@ document.documentElement.classList.add('js');
     var tipo = nav ? nav.type : 'navigate';
     interno = tipo === 'navigate' && document.referrer && new URL(document.referrer).host === location.host;
   } catch (e) {}
+  // Clique no menu, no logo ou num projeto: a cortina já subiu na página anterior
+  // (js/oliva.js) e aqui termina a transição, numa versão mais curta da abertura.
+  var transicao = false;
+  try {
+    var quando = Number(sessionStorage.getItem('olivaTransicao'));
+    sessionStorage.removeItem('olivaTransicao');
+    transicao = quando > 0 && Date.now() - quando < 15000;
+  } catch (e) {}
   var reduzir = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var editando = /[?&]editar=1/.test(location.search) && window.parent !== window;
   if (editando) document.documentElement.classList.add('modo-edicao');
-  if (!interno && !reduzir && !editando) document.documentElement.classList.add('com-abertura');
+  if ((!interno || transicao) && !reduzir && !editando) document.documentElement.classList.add('com-abertura');
+  if (transicao && !reduzir && !editando) document.documentElement.classList.add('abertura-rapida');
   // tema salvo no editor (cores e fontes): aplicado antes de desenhar para não piscar
   try {
     var t = JSON.parse(localStorage.getItem('olivaTema') || 'null');
@@ -59,8 +69,8 @@ document.documentElement.classList.add('js');
   </div>
 </section>
 <section class="servicos" aria-labelledby="servicos-titulo">
-  <h2 class="servicos-titulo" id="servicos-titulo" data-linhas data-editavel="servicos.titulo">Serviços &amp;<br>Expertises</h2>
-  <p class="servicos-intro" data-linhas data-editavel="servicos.intro">A Oliva transforma ideias em soluções visuais, explorando diferentes linguagens e possibilidades do design. Cada projeto combina sensibilidade estética, criatividade e intenção para criar comunicações autênticas, funcionais e alinhadas aos objetivos de cada negócio.</p>
+  <h2 class="servicos-titulo" id="servicos-titulo" data-linhas data-editavel="servicos.titulo">Serviços &amp; Expertises</h2>
+  <p class="servicos-intro" data-linhas data-editavel="servicos.intro">A Oliva transforma ideias em soluções visuais, explorando diferentes linguagens e possibilidades do design.<br>Cada projeto combina sensibilidade estética, criatividade e intenção para criar comunicações autênticas, funcionais e alinhadas aos objetivos de cada negócio.</p>
   <div class="servicos-lista">
     <article class="card-servico sobe" style="--d:0ms"><h3 data-editavel="servicos.c1.titulo">Estratégia</h3><p data-editavel="servicos.c1.texto">Posicionamento de Marca, Comunicação Estratégica e Planejamento Criativo.</p></article>
     <article class="card-servico sobe" style="--d:120ms"><h3 data-editavel="servicos.c2.titulo">Marca</h3><p data-editavel="servicos.c2.texto">Identidade Visual e Conceito Visual.</p></article>

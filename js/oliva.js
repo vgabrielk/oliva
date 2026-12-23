@@ -435,6 +435,7 @@
   // começam quando a cortina verde sobe (1,5s depois do início da saída).
   var html = document.documentElement;
   var comAbertura = html.classList.contains('com-abertura');
+  var rapida = html.classList.contains('abertura-rapida');
   var aberturaFim = new Promise(function (resolve) {
     var reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!comAbertura || reduzir) { html.classList.remove('com-abertura'); document.body.dataset.load = 'done'; resolve(); return; }
@@ -455,15 +456,45 @@
       if (foi) return; foi = true;
       setTimeout(function () {
         document.body.dataset.load = 'first-leaving';
-        setTimeout(resolve, 1500);                 // cortina verde começa a subir
-        setTimeout(destravar, 1500);               // já dá para rolar quando a cortina verde sobe
+        setTimeout(resolve, rapida ? 700 : 1500);  // cortina verde começa a subir
+        setTimeout(destravar, rapida ? 700 : 1500); // já dá para rolar quando a cortina verde sobe
         setTimeout(function () {                   // fim da subida
           document.body.dataset.load = 'done';
-        }, 2400);
-      }, 250);
+        }, rapida ? 1400 : 2400);
+      }, rapida ? 60 : 250);
     }
-    if (document.readyState === 'complete') sair();
+    if (rapida) {
+      // troca de página: só espera as logos da cortina, sem esperar todas as imagens
+      var logos = Array.prototype.map.call(document.querySelectorAll('#loader img'), function (i) {
+        return i.decode ? i.decode().catch(function () {}) : null;
+      });
+      Promise.race([Promise.all(logos), new Promise(function (ok) { setTimeout(ok, 700); })]).then(sair);
+    }
+    else if (document.readyState === 'complete') sair();
     else { window.addEventListener('load', sair); setTimeout(sair, 2000); }
+  });
+
+  // ---------- Transição ao trocar de página ----------
+  // Clique em qualquer link do próprio site: a cortina sobe e só então a página troca.
+  document.addEventListener('click', function (e) {
+    if (modoEdicao || reduzirMov || e.defaultPrevented) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // abrir em nova aba continua normal
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    var u; try { u = new URL(a.href, location.href); } catch (err) { return; }
+    if (u.origin !== location.origin || /^\/admin(\/|$)/.test(u.pathname)) return;
+    if (u.hash && u.pathname === location.pathname && u.search === location.search) return;
+    e.preventDefault();
+    if (html.classList.contains('saindo')) return;
+    try { sessionStorage.setItem('olivaTransicao', String(Date.now())); } catch (err) {}
+    html.classList.add('saindo');
+    setTimeout(function () { location.href = u.href; }, 520);
+  });
+  // botão "voltar" do navegador: não deixa a página presa atrás da cortina
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    html.classList.remove('saindo');
+    try { sessionStorage.removeItem('olivaTransicao'); } catch (err) {}
   });
 
   var dadosProntos = carregarDados().then(function (dados) {
