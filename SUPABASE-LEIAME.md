@@ -89,3 +89,9 @@ A tabela `site_blocos` guarda o que for editado na aba **Editar site**: textos d
 - Projetos em **retângulos iguais**, um embaixo do outro, com **nome e tags** em cima. O padrão da grade agora é Lista (dá para trocar em Editar site → Portfólio).
 - Página do projeto: 1ª imagem (mais comprida no celular), depois nome, tags e texto, depois as outras imagens.
 - Tags e texto são escritos no painel, dentro de cada projeto (colunas `tags` e `descricao` da tabela `projetos`).
+
+## Banner do topo e imagens de celular (23/12/2026)
+
+- O banner agora é **separado do portfólio**: Editar site → Banner do topo. Aceita imagens e vídeos, uma versão para computador e outra para celular, link opcional para um projeto e o tempo de troca. Fica em `site_blocos`, chave `banner`.
+- A estrela ★ dos projetos saiu. Enquanto o banner não for editado, o site usa os projetos que já estavam marcados (`na_hero`).
+- Cada projeto pode ter capa e 1ª imagem próprias para o celular (`capa_celular_url`, `abertura_celular_url`).

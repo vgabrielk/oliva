@@ -131,6 +131,18 @@
             <!-- MODO SITE -->
             <div id="vis-modo-site" class="vis-modo">
             <div class="panel">
+              <div class="panel-head"><h2>Banner do topo</h2><p>Imagens e vídeos da página inicial. Não precisam estar no portfólio.</p></div>
+              <div class="panel-body">
+                <div id="bn-lista" class="bn-lista"></div>
+                <label class="btn btn-secondary bn-novo" id="bn-novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar imagem ou vídeo</span><input type="file" accept="image/*,video/*" multiple hidden></label>
+                <div class="bn-tempo">
+                  <label for="bn-tempo">Tempo de cada imagem</label><output id="bn-tempo-valor" for="bn-tempo"></output>
+                  <input type="range" id="bn-tempo" min="1.5" max="10" step="0.5">
+                </div>
+                <p class="muted small vis-dica">Computador: 2520 × 960 px. Celular: 1200 × 900 px. Vídeos passam inteiros, sem som, com até 50 MB.</p>
+              </div>
+            </div>
+            <div class="panel">
               <div class="panel-head"><h2>Portfólio</h2><p>Layout da grade e lista de projetos. A ordem aqui é a ordem no site.</p></div>
               <div class="panel-body">
                 <p class="vis-rotulo">Layout da grade</p>
@@ -144,7 +156,7 @@
                   <button type="button" class="btn btn-secondary btn-sm" id="vis-proj-novo"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo projeto</button>
                 </div>
                 <div id="vis-proj-lista" class="vis-proj-lista"></div>
-                <p class="muted small vis-dica">★ = aparece no slide do topo. Mudanças nesta lista são salvas na hora.</p>
+                <p class="muted small vis-dica">Mudanças nesta lista são salvas na hora.</p>
               </div>
             </div>
             <div class="panel">
@@ -211,13 +223,23 @@
               </div>
 
               <div class="panel">
-                <div class="panel-head"><h2>Capa</h2><p>Aparece na grade do portfólio.</p></div>
+                <div class="panel-head"><h2>Capa</h2><p>Aparece na lista do portfólio.</p></div>
                 <div class="panel-body">
+                  <p class="vis-rotulo">Computador <span class="hint">2400 × 960 px</span></p>
                   <div class="arquivo" data-campo="capa_url">
-                    <div class="arquivo-prev"></div>
+                    <div class="arquivo-prev p-capa"></div>
                     <div class="arquivo-acoes">
                       <label class="btn btn-secondary"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar<input type="file" accept="image/*,video/*" hidden></label>
-                      <input class="arquivo-url" placeholder="ou cole um link (https://…)">
+                      <input class="arquivo-url" placeholder="ou cole um link (https://…)" aria-label="Link do arquivo">
+                    </div>
+                  </div>
+                  <p class="vis-rotulo vis-rotulo-2">Celular <span class="hint">1200 × 675 px, opcional</span></p>
+                  <div class="arquivo" data-campo="capa_celular_url">
+                    <div class="arquivo-prev p-capa-cel"></div>
+                    <div class="arquivo-acoes">
+                      <label class="btn btn-secondary"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar<input type="file" accept="image/*,video/*" hidden></label>
+                      <input class="arquivo-url" placeholder="ou cole um link (https://…)" aria-label="Link do arquivo">
+                      <button type="button" class="btn btn-ghost arquivo-limpar">Usar a do computador</button>
                     </div>
                   </div>
                 </div>
@@ -241,22 +263,13 @@
                     <button type="button" id="pj-url-add" class="btn btn-secondary">Adicionar</button>
                   </div>
                   <div id="pj-midias" class="pilha"></div>
-                </div>
-              </div>
-
-              <div class="panel">
-                <div class="panel-head"><h2>Slide do topo</h2></div>
-                <div class="panel-body grid">
-                  <div class="field col-12"><label class="check"><input type="checkbox" name="na_hero"> <span>Mostrar no slide da página inicial</span></label></div>
-                  <div class="field col-12" id="pj-hero-campo">
-                    <label>Imagem do slide <span class="hint">Larga (ex.: 2100 × 800). Vazio = usa a capa.</span></label>
-                    <div class="arquivo" data-campo="hero_url">
-                      <div class="arquivo-prev larga"></div>
-                      <div class="arquivo-acoes">
-                        <label class="btn btn-secondary"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar<input type="file" accept="image/*,video/*" hidden></label>
-                        <input class="arquivo-url" placeholder="ou cole um link (https://…)">
-                        <button type="button" class="btn btn-ghost arquivo-limpar">Usar a capa</button>
-                      </div>
+                  <p class="vis-rotulo vis-rotulo-2">1ª imagem no celular <span class="hint">1080 × 1350 px, opcional</span></p>
+                  <div class="arquivo" data-campo="abertura_celular_url">
+                    <div class="arquivo-prev p-abertura"></div>
+                    <div class="arquivo-acoes">
+                      <label class="btn btn-secondary"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar<input type="file" accept="image/*,video/*" hidden></label>
+                      <input class="arquivo-url" placeholder="ou cole um link (https://…)" aria-label="Link do arquivo">
+                      <button type="button" class="btn btn-ghost arquivo-limpar">Usar a do computador</button>
                     </div>
                   </div>
                 </div>

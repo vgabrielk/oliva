@@ -76,6 +76,7 @@ function slug(name) {
   return ext ? `${base}.${ext}` : base;
 }
 async function upload(file, folder) {
+  if (file.size > 50 * 1024 * 1024) throw new Error(`"${file.name}" passa de 50 MB. Comprima o arquivo e envie de novo.`);
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${slug(file.name)}`;
   const { error } = await sb.storage.from(BUCKET).upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type || undefined });
   if (error) throw error;
@@ -443,6 +444,107 @@ $$('.vis-img input[type=file]').forEach((inp) => inp.addEventListener('change', 
   e.target.value = '';
 }));
 
+// ----- banner do topo (bloco "banner": { tempo, itens: [{ url, cel, projeto }] })
+const BN_TEMPO = 3.5;
+function bnAtual() {
+  try {
+    const b = JSON.parse(visValor('banner') || 'null');
+    if (b && Array.isArray(b.itens)) return { tempo: Number(b.tempo) || BN_TEMPO, itens: b.itens.map((i) => ({ ...i })) };
+  } catch { /* cai no padrão */ }
+  // ainda não editado: começa com o que o site mostra hoje
+  const ativos = projetos.filter((p) => p.ativo);
+  const marcados = ativos.filter((p) => p.na_hero);
+  return { tempo: BN_TEMPO, itens: (marcados.length ? marcados : ativos.slice(0, 1)).map((p) => ({ url: p.hero_url || p.capa_url, cel: '', projeto: p.id })) };
+}
+function bnMudou(b, redesenhar = true) {
+  const json = JSON.stringify(b);
+  if (json === visSalvos.banner) delete visPend.banner; else visPend.banner = json;
+  if (redesenhar) renderBanner();
+  if (!pj && visPagina !== '/') abrirPagina('/');       // a prévia reaplica as alterações ao abrir
+  else enviarFrame({ tipo: 'banner', banner: json });
+  visMarcar();
+}
+const fmtTempo = (t) => `${String(t).replace('.', ',')} s`;
+function renderBanner() {
+  const b = bnAtual();
+  $('#bn-tempo').value = b.tempo;
+  $('#bn-tempo-valor').textContent = fmtTempo(b.tempo);
+  $('#bn-lista').innerHTML = b.itens.map((it, i) => {
+    const lado = (q, nome, url) => `
+        <label class="bn-midia bn-${q}" title="Trocar a versão de ${nome.toLowerCase()}">
+          <span class="bn-thumb">${url ? thumb(url) : `<span class="bn-vazio">${I.image}Enviar</span>`}</span>
+          <span class="bn-nome">${nome}</span>
+          <input type="file" accept="image/*,video/*" data-q="${q}" hidden>
+        </label>`;
+    return `
+    <div class="bn-item" data-i="${i}">
+      <div class="bn-midias">${lado('url', 'Computador', it.url)}${lado('cel', 'Celular', it.cel)}</div>
+      <label class="bn-link"><span>Ao clicar, abre</span>
+        <select data-bn="projeto"><option value="">Nada</option>${projetos.map((p) => `<option value="${p.id}" ${p.id === it.projeto ? 'selected' : ''}>${esc(p.titulo)}</option>`).join('')}</select>
+      </label>
+      <div class="bn-acoes">
+        ${it.cel ? '<button type="button" class="link" data-bn="limpar">Tirar a do celular</button>' : ''}
+        <span class="spacer"></span>
+        <button type="button" class="icon-btn" data-bn="up" ${i === 0 ? 'disabled' : ''} aria-label="Subir banner ${i + 1}">${I.up}</button>
+        <button type="button" class="icon-btn" data-bn="down" ${i === b.itens.length - 1 ? 'disabled' : ''} aria-label="Descer banner ${i + 1}">${I.down}</button>
+        <button type="button" class="icon-btn danger" data-bn="del" aria-label="Remover banner ${i + 1}">${I.trash}</button>
+      </div>
+    </div>`;
+  }).join('') || '<p class="muted small">Sem banner: a página inicial começa direto no texto.</p>';
+}
+const ehMidia = (f) => /^(image|video)\//.test(f.type);
+$('#bn-lista').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-bn]');
+  if (!btn) return;
+  const b = bnAtual();
+  const i = Number(btn.closest('.bn-item').dataset.i);
+  const j = btn.dataset.bn === 'up' ? i - 1 : i + 1;
+  if (btn.dataset.bn === 'del') b.itens.splice(i, 1);
+  else if (btn.dataset.bn === 'limpar') b.itens[i].cel = '';
+  else [b.itens[i], b.itens[j]] = [b.itens[j], b.itens[i]];
+  bnMudou(b);
+});
+$('#bn-lista').addEventListener('change', async (e) => {
+  const item = e.target.closest('.bn-item');
+  const i = Number(item.dataset.i);
+  if (e.target.dataset.bn === 'projeto') {
+    const b = bnAtual();
+    b.itens[i].projeto = Number(e.target.value) || null;
+    return bnMudou(b, false);
+  }
+  const file = e.target.files?.[0];
+  const q = e.target.dataset.q;
+  if (!file || !q) return;
+  if (!ehMidia(file)) return toast('Envie uma imagem ou um vídeo', true);
+  $('#bn-lista').classList.add('enviando');
+  $('#vis-status').textContent = 'Enviando arquivo…';
+  try {
+    const url = await upload(file, 'banner');
+    const b = bnAtual();
+    b.itens[i][q] = url;
+    bnMudou(b);
+  } catch (err) { fail(null, err); visMarcar(); }
+  $('#bn-lista').classList.remove('enviando');
+});
+$('#bn-novo input').addEventListener('change', async (e) => {
+  const files = [...e.target.files].filter(ehMidia);
+  e.target.value = '';
+  if (!files.length) return toast('Envie uma imagem ou um vídeo', true);
+  $('#bn-novo').classList.add('enviando');
+  try {
+    for (const [n, file] of files.entries()) {
+      $('#vis-status').textContent = `Enviando ${n + 1} de ${files.length}…`;
+      const url = await upload(file, 'banner');
+      const b = bnAtual();
+      b.itens.push({ url, cel: '', projeto: null });
+      bnMudou(b);
+    }
+  } catch (err) { fail(null, err); visMarcar(); }
+  $('#bn-novo').classList.remove('enviando');
+});
+$('#bn-tempo').addEventListener('input', (e) => { $('#bn-tempo-valor').textContent = fmtTempo(e.target.value); });
+$('#bn-tempo').addEventListener('change', (e) => { const b = bnAtual(); b.tempo = Number(e.target.value); bnMudou(b, false); });
+
 // Mensagens vindas da prévia
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data?.oliva) return;
@@ -505,7 +607,19 @@ $('#vis-layout-grade').addEventListener('change', (e) => {
 $$('[data-tela]').forEach((b) => b.addEventListener('click', () => {
   $$('[data-tela]').forEach((x) => x.classList.toggle('active', x === b));
   $('#vis-palco').classList.toggle('celular', b.dataset.tela === 'celular');
+  ajustarPrevia();
 }));
+// "Computador" abre em largura de computador e é reduzida para caber: numa prévia
+// estreita o site usaria o visual (e as imagens) de celular
+const PREVIA_LARGURA = 1100;
+function ajustarPrevia() {
+  const palco = $('#vis-palco');
+  const escala = palco.classList.contains('celular') ? 1 : Math.min(1, palco.clientWidth / PREVIA_LARGURA);
+  palco.classList.toggle('reduzida', escala < 1);
+  if (escala > 0) palco.style.setProperty('--escala', escala);
+}
+new ResizeObserver(ajustarPrevia).observe($('#vis-palco'));
+if (window.innerWidth <= 720) $('[data-tela="celular"]').click();
 
 async function loadVisual() {
   const { data, error } = await sb.from('site_blocos').select('chave, valor');
@@ -516,7 +630,7 @@ async function loadVisual() {
   visSalvos = Object.fromEntries(data.map((r) => [r.chave, r.valor]));
   visPend = {};
   visTema = temaDe(visSalvos);
-  renderCores(); renderFontes(); renderImgs(); marcarLayoutGrade(); visMarcar();
+  renderCores(); renderFontes(); renderImgs(); renderBanner(); marcarLayoutGrade(); visMarcar();
   if (!pj) abrirPagina(visPagina);
   visCarregado = true;
 }
@@ -525,7 +639,7 @@ $('#vis-descartar').addEventListener('click', () => {
   if (!confirm('Descartar as alterações que ainda não foram salvas?')) return;
   visPend = {};
   visTema = temaDe(visSalvos);
-  renderCores(); renderFontes(); renderImgs(); marcarLayoutGrade();
+  renderCores(); renderFontes(); renderImgs(); renderBanner(); marcarLayoutGrade();
   if (pj) {
     const original = pj.id ? projetos.find((p) => p.id === pj.id) : null;
     pjOriginal = pjSnapshot();               // evita a pergunta de descartar de novo
@@ -558,8 +672,8 @@ $('#vis-salvar').addEventListener('click', async () => {
 });
 
 $('#vis-restaurar').addEventListener('click', async () => {
-  if (!confirm('Voltar todos os textos, o logo, as cores e as fontes para o original do site?\n\nOs projetos e os contatos não mudam. Isso não pode ser desfeito.')) return;
-  const { error } = await sb.from('site_blocos').delete().neq('chave', '');
+  if (!confirm('Voltar todos os textos, o logo, as cores e as fontes para o original do site?\n\nO banner, os projetos e os contatos não mudam. Isso não pode ser desfeito.')) return;
+  const { error } = await sb.from('site_blocos').delete().neq('chave', 'banner');
   if (error) return fail(null, error);
   toast('Textos e visual originais restaurados');
   loadVisual();
@@ -595,6 +709,7 @@ async function loadProjetos() {
   }
   projetos = data;
   renderListaProjetos();
+  renderBanner();
 }
 
 function renderListaProjetos() {
@@ -609,7 +724,6 @@ function renderListaProjetos() {
         <span class="vp-thumb">${thumb(p.capa_url)}</span>
         <span class="vp-nome">${esc(p.titulo)}${p.ativo ? '' : ' <em>oculto</em>'}</span>
       </button>
-      <button class="icon-btn estrela ${p.na_hero ? 'on' : ''}" data-act="hero" aria-pressed="${p.na_hero}" title="${p.na_hero ? 'Tirar do slide do topo' : 'Colocar no slide do topo'}" aria-label="${p.na_hero ? 'Tirar do slide do topo' : 'Colocar no slide do topo'}">${I.star}</button>
       <button class="icon-btn" data-act="toggle" title="${p.ativo ? 'Ocultar do site' : 'Mostrar no site'}" aria-label="${p.ativo ? 'Ocultar do site' : 'Mostrar no site'}">${p.ativo ? I.eye : I.eyeOff}</button>
       <button class="icon-btn" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="Subir">${I.up}</button>
       <button class="icon-btn" data-act="down" ${i === projetos.length - 1 ? 'disabled' : ''} aria-label="Descer">${I.down}</button>
@@ -645,12 +759,6 @@ $('#vis-proj-lista').addEventListener('click', async (e) => {
       p.ativo = !p.ativo;
       renderListaProjetos();
       toast(p.ativo ? 'Projeto visível no site' : 'Projeto oculto do site');
-    } else if (btn.dataset.act === 'hero') {
-      const { error } = await sb.from('projetos').update({ na_hero: !p.na_hero }).eq('id', id);
-      if (error) throw error;
-      p.na_hero = !p.na_hero;
-      renderListaProjetos();
-      toast(p.na_hero ? 'Incluído no slide do topo' : 'Retirado do slide do topo');
     }
     recarregarPrevia();
   } catch (err) { fail(null, err); loadProjetos(); }
@@ -668,7 +776,7 @@ function arquivoSet(campo, url) {
   box.querySelector('.arquivo-url').value = /^https?:/i.test(url || '') ? url : '';
   box.querySelector('.arquivo-prev').innerHTML = url
     ? (isVideoUrl(url) ? `<video src="${esc(url)}" muted loop autoplay playsinline></video>` : `<img src="${esc(url)}" alt="">`)
-    : `<div class="thumb-vazia">${I.image}<span>${campo === 'hero_url' ? 'Usando a capa' : 'Sem capa: usa a 1ª imagem'}</span></div>`;
+    : `<div class="thumb-vazia">${I.image}<span>${campo === 'capa_url' ? 'Sem capa: usa a 1ª imagem' : 'Usando a do computador'}</span></div>`;
 }
 
 function renderPjMidias() {
@@ -690,7 +798,7 @@ function renderPjMidias() {
 
 // manda o rascunho para a prévia (a página do projeto redesenha na hora)
 function pjPrevia() {
-  enviarFrame({ tipo: 'projeto', projeto: { titulo: pj.titulo, midias: pj.midias, capa: pj.capa_url, layout: pj.layout, tags: pj.tags, descricao: pj.descricao } });
+  enviarFrame({ tipo: 'projeto', projeto: { titulo: pj.titulo, midias: pj.midias, capa: pj.capa_url, layout: pj.layout, tags: pj.tags, descricao: pj.descricao, aberturaCel: pj.abertura_celular_url } });
   visMarcar();
 }
 
@@ -699,8 +807,9 @@ function abrirProjeto(p = null) {
   pj = p
     ? { id: p.id, titulo: p.titulo, slug: p.slug, ativo: p.ativo, capa_url: p.capa_url || '', hero_url: p.hero_url || '',
         na_hero: !!p.na_hero, midias: [...(p.midias || [])], layout: p.layout || LAYOUT_PADRAO,
-        tags: [...(p.tags || [])], descricao: p.descricao || '' }
-    : { id: null, titulo: '', slug: '', ativo: true, capa_url: '', hero_url: '', na_hero: false, midias: [], layout: LAYOUT_PADRAO, tags: [], descricao: '' };
+        tags: [...(p.tags || [])], descricao: p.descricao || '',
+        capa_celular_url: p.capa_celular_url || '', abertura_celular_url: p.abertura_celular_url || '' }
+    : { id: null, titulo: '', slug: '', ativo: true, capa_url: '', hero_url: '', na_hero: false, midias: [], layout: LAYOUT_PADRAO, tags: [], descricao: '', capa_celular_url: '', abertura_celular_url: '' };
   pjOriginal = pjSnapshot();
   pjSlugManual = !!p;
   pjForm.elements.titulo.value = pj.titulo;
@@ -708,12 +817,11 @@ function abrirProjeto(p = null) {
   pjForm.elements.tags.value = pj.tags.join(', ');
   pjForm.elements.descricao.value = pj.descricao;
   pjForm.elements.ativo.checked = pj.ativo;
-  pjForm.elements.na_hero.checked = pj.na_hero;
   pjForm.querySelector(`input[name="pj-layout"][value="${pj.layout}"]`).checked = true;
   arquivoSet('capa_url', pj.capa_url);
-  arquivoSet('hero_url', pj.hero_url);
+  arquivoSet('capa_celular_url', pj.capa_celular_url);
+  arquivoSet('abertura_celular_url', pj.abertura_celular_url);
   renderPjMidias();
-  $('#pj-hero-campo').classList.toggle('apagado', !pj.na_hero);
   $('#pj-cab').textContent = p ? p.titulo : 'Novo projeto';
   $('#pj-excluir').closest('.panel').classList.toggle('hidden', !p);
   $('#vis-modo-site').classList.add('hidden');
@@ -748,7 +856,6 @@ pjForm.addEventListener('input', (e) => {
   if (n === 'tags') pj.tags = lerTags(e.target.value);
   if (n === 'descricao') pj.descricao = e.target.value;
   if (n === 'ativo') pj.ativo = e.target.checked;
-  if (n === 'na_hero') { pj.na_hero = e.target.checked; $('#pj-hero-campo').classList.toggle('apagado', !pj.na_hero); }
   if (n === 'pj-layout') pj.layout = e.target.value;
   if (['titulo', 'tags', 'descricao', 'pj-layout'].includes(n)) pjPrevia(); else visMarcar();
 });
@@ -844,7 +951,8 @@ async function salvarProjeto() {
   const capa = pj.capa_url || pj.midias[0] || '';
   if (!capa) throw new Error('Adicione uma capa ou pelo menos uma imagem na página.');
   const row = { titulo, slug: slugV, ativo: pj.ativo, capa_url: capa, hero_url: pj.hero_url, midias: pj.midias, na_hero: pj.na_hero, layout: pj.layout,
-    tags: pj.tags, descricao: pj.descricao.trim() };
+    tags: pj.tags, descricao: pj.descricao.trim(),
+    capa_celular_url: pj.capa_celular_url, abertura_celular_url: pj.abertura_celular_url };
   const novo = !pj.id;
   if (novo) row.ordem = projetos.reduce((mx, p) => Math.max(mx, p.ordem), 0) + 1;
   const q = novo

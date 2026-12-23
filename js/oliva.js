@@ -11,11 +11,34 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function ehVideo(u) { return /\.(mp4|webm|mov)(\?|#|$)/i.test(String(u || '')); }
-  function midia(u, alt, extra) {
-    u = esc(u);
-    if (ehVideo(u)) return '<video src="' + u + '" autoplay muted loop playsinline ' + (extra || '') + '></video>';
-    return '<img src="' + u + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" ' + (extra || '') + '>';
+  // Imagens e vídeos podem ter uma versão só para o celular (cel). A certa é
+  // escolhida pela largura da tela; se a tela mudar, trocarMidias() troca.
+  var telaCel = window.matchMedia ? window.matchMedia('(max-width: 760px)') : { matches: false };
+  function daTela(desk, cel) { return telaCel.matches && cel ? cel : desk; }
+  function guardar(desk, cel) { return cel ? ' data-desk="' + esc(desk) + '" data-cel="' + esc(cel) + '"' : ''; }
+  function midia(desk, alt, extra, cel) {
+    var u = daTela(desk, cel);
+    extra = (extra || '') + guardar(desk, cel);
+    if (ehVideo(u)) return '<video src="' + esc(u) + '" autoplay muted loop playsinline ' + extra + '></video>';
+    return '<img src="' + esc(u) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async" ' + extra + '>';
   }
+  function heroMidia(desk, cel, i) {
+    var u = daTela(desk, cel);
+    return ehVideo(u)
+      ? '<video class="hero-media" src="' + esc(u) + '" muted loop playsinline preload="' + (i === 0 ? 'auto' : 'metadata') + '"' + guardar(desk, cel) + '></video>'
+      : '<img class="hero-media" src="' + esc(u) + '" alt="" ' + (i === 0 ? 'fetchpriority="high"' : '') + guardar(desk, cel) + '>';
+  }
+  function trocarMidias() {
+    document.querySelectorAll('[data-cel]').forEach(function (el) {
+      var desk = el.dataset.desk, cel = el.dataset.cel, u = daTela(desk, cel);
+      if (el.getAttribute('src') === u) return;
+      if (ehVideo(u) === (el.tagName === 'VIDEO')) el.src = u;
+      else el.outerHTML = el.classList.contains('hero-media') ? heroMidia(desk, cel, 0) : midia(desk, el.getAttribute('alt') || '', '', cel);
+    });
+    var hero = document.querySelector('[data-hero]');
+    if (hero) hero.dispatchEvent(new Event('midia-trocada'));
+  }
+  if (telaCel.addEventListener) telaCel.addEventListener('change', trocarMidias);
 
   // ---------- Cabeçalho com sombra ao rolar ----------
   var header = document.querySelector('.site-header');
@@ -50,9 +73,10 @@
       return {
         blocos: blocos, blocosDoBanco: doBanco,
         projetos: lista.map(function (p) {
-          return { slug: p.slug, titulo: p.titulo, capa: p.capa_url, layout: p.layout,
+          return { id: p.id, slug: p.slug, titulo: p.titulo, capa: p.capa_url, layout: p.layout,
             midias: p.midias || [], naHero: !!p.na_hero, hero: p.hero_url,
-            tags: p.tags || [], descricao: p.descricao || '' };
+            tags: p.tags || [], descricao: p.descricao || '',
+            capaCel: p.capa_celular_url || '', aberturaCel: p.abertura_celular_url || '' };
         }),
         contato: c ? { email: c.email, whatsapp: c.whatsapp, instagram: c.instagram, linkedin: c.linkedin } : D.contato
       };
@@ -62,87 +86,131 @@
   }
 
   // =================================================================
-  //  SLIDE DO TOPO: projetos marcados "no topo" no painel
+  //  BANNER DO TOPO: imagens e vídeos escolhidos no painel (Banner do topo)
   // =================================================================
   var reduzirMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var TEMPO_PADRAO = 3.5;   // segundos de cada imagem
 
-  function montarSlide(hero, projetos) {
-    // o slide segue a mesma ordem dos projetos no portfólio
+  // Banner salvo no painel (bloco "banner"). Sem ele, usa os projetos marcados no banco.
+  function lerBanner(json, projetos) {
+    var b = null;
+    try { b = json ? JSON.parse(json) : null; } catch (e) { b = null; }
+    if (b && Array.isArray(b.itens)) {
+      return {
+        tempo: Math.min(20, Math.max(1.5, Number(b.tempo) || TEMPO_PADRAO)),
+        itens: b.itens.filter(function (i) { return i && i.url; }).map(function (i) {
+          var p = projetos.filter(function (x) { return x.id != null && x.id === i.projeto; })[0];
+          return { url: i.url, cel: i.cel || '', slug: p ? p.slug : '', titulo: p ? p.titulo : '' };
+        })
+      };
+    }
     var itens = projetos.filter(function (p) { return p.naHero; });
     if (!itens.length) itens = projetos.slice(0, 1);
-    if (!itens.length) return;
+    return { tempo: TEMPO_PADRAO, itens: itens.map(function (p) { return { url: p.hero || p.capa, cel: '', slug: p.slug, titulo: p.titulo }; }) };
+  }
 
-    var TEMPO = 5500;
+  function montarSlide(hero, banner) {
+    if (hero.__desligar) hero.__desligar();      // redesenho dentro do editor
+    var itens = banner.itens;
+    hero.hidden = !itens.length;
+    if (!itens.length) { hero.innerHTML = ''; return; }
+
     hero.innerHTML =
       '<div class="slides">' + itens.map(function (p, i) {
-        var u = p.hero || p.capa;
-        var m = ehVideo(u)
-          ? '<video class="hero-media" src="' + esc(u) + '" muted loop playsinline preload="' + (i === 0 ? 'auto' : 'metadata') + '"></video>'
-          : '<img class="hero-media" src="' + esc(u) + '" alt="" ' + (i === 0 ? 'fetchpriority="high"' : 'loading="lazy"') + '>';
-        return '<a class="slide' + (i === 0 ? ' ativo' : '') + '" href="/projeto/?p=' + encodeURIComponent(p.slug) + '"' +
-          ' aria-label="Projeto ' + (i + 1) + ' de ' + itens.length + ': ' + esc(p.titulo) + '"' +
-          (i === 0 ? '' : ' aria-hidden="true" tabindex="-1"') + '>' + m + '</a>';
+        var nome = p.titulo ? ': ' + esc(p.titulo) : '';
+        var attrs = ' class="slide' + (i === 0 ? ' ativo' : '') + '" aria-label="Banner ' + (i + 1) + ' de ' + itens.length + nome + '"' +
+          (i === 0 ? '' : ' aria-hidden="true"' + (p.slug ? ' tabindex="-1"' : ''));
+        var m = heroMidia(p.url, p.cel, i);
+        return p.slug ? '<a' + attrs + ' href="/projeto/?p=' + encodeURIComponent(p.slug) + '">' + m + '</a>' : '<div role="group"' + attrs + '>' + m + '</div>';
       }).join('') + '</div>' +
       (itens.length > 1
         ? '<div class="slide-controles">' +
             '<div class="slide-pontos">' + itens.map(function (p, i) {
-              return '<button type="button" class="slide-ponto' + (i === 0 ? ' ativo' : '') + '" data-i="' + i + '" aria-label="Ver ' + esc(p.titulo) + '"' +
+              return '<button type="button" class="slide-ponto' + (i === 0 ? ' ativo' : '') + '" data-i="' + i + '" aria-label="Ver ' + (p.titulo ? esc(p.titulo) : 'banner ' + (i + 1)) + '"' +
                 (i === 0 ? ' aria-current="true"' : '') + '><span></span></button>';
             }).join('') + '</div>' +
           '</div>'
         : '');
-    hero.style.setProperty('--slide-tempo', TEMPO + 'ms');
 
     var slides = hero.querySelectorAll('.slide');
     var pontos = hero.querySelectorAll('.slide-ponto');
-    var atual = 0, timer = null, pausado = false;
+    var atual = 0, timer = null, pausado = false, ligado = true, comecou = false;
+    var fim = window.AbortController ? new AbortController() : null;
+    function ouvir(alvo, tipo, fn, op) { alvo.addEventListener(tipo, fn, Object.assign({}, op, fim ? { signal: fim.signal } : null)); }
+    hero.__desligar = function () { ligado = false; clearTimeout(timer); hero.classList.remove('contando'); if (fim) fim.abort(); };
 
     function tocarVideo(i) {
       slides.forEach(function (s, j) {
         var v = s.querySelector('video'); if (!v) return;
-        if (j === i) { v.muted = true; v.play && v.play().catch(function () {}); } else { v.pause && v.pause(); }
+        if (j === i) {
+          v.muted = true;
+          try { v.currentTime = 0; } catch (e) {}
+          var t = v.play && v.play(); if (t && t.catch) t.catch(function () {});
+        } else if (v.pause) v.pause();
       });
     }
     function ir(i) {
       i = (i + slides.length) % slides.length;
       if (i === atual) return;
-      slides[atual].classList.remove('ativo'); slides[atual].setAttribute('aria-hidden', 'true'); slides[atual].tabIndex = -1;
+      slides[atual].classList.remove('ativo'); slides[atual].setAttribute('aria-hidden', 'true');
+      if (slides[atual].tagName === 'A') slides[atual].tabIndex = -1;
       slides[i].classList.add('ativo'); slides[i].removeAttribute('aria-hidden'); slides[i].removeAttribute('tabindex');
       pontos.forEach(function (p, j) { p.classList.toggle('ativo', j === i); if (j === i) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
       atual = i; tocarVideo(i); agendar();
     }
+    // imagem: tempo escolhido no painel. Vídeo: fica até terminar (no máximo 60s).
+    function duracao() {
+      var v = slides[atual].querySelector('video');
+      if (!v) return banner.tempo * 1000;
+      if (isFinite(v.duration) && v.duration > 0) return Math.min(60000, Math.max(1000, (v.duration - v.currentTime) * 1000));
+      if (!v.__espera) {
+        v.__espera = true;
+        v.addEventListener('loadedmetadata', function () { if (ligado && comecou && slides[atual].contains(v)) agendar(); }, { once: true });
+      }
+      return 8000;
+    }
     function agendar() {
+      if (!ligado) return;
+      comecou = true;
       clearTimeout(timer);
       hero.classList.remove('contando'); void hero.offsetWidth;
-      if (slides.length < 2 || pausado || reduzirMov || modoEdicao) return;
+      if (slides.length < 2 || pausado || reduzirMov) return;
+      var ms = duracao();
+      hero.style.setProperty('--slide-tempo', ms + 'ms');
       hero.classList.add('contando');
-      timer = setTimeout(function () { ir(atual + 1); }, TEMPO);
+      timer = setTimeout(function () { ir(atual + 1); }, ms);
     }
-    function pausar(on) { pausado = on; hero.classList.toggle('pausado', on); if (on) { clearTimeout(timer); hero.classList.remove('contando'); } else agendar(); }
+    function pausar(on) { pausado = on; if (on) { clearTimeout(timer); hero.classList.remove('contando'); } else agendar(); }
 
-    hero.addEventListener('click', function (e) {
+    ouvir(hero, 'click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      e.preventDefault();
-      if (b.dataset.dir) ir(atual + Number(b.dataset.dir)); else ir(Number(b.dataset.i));
+      e.preventDefault(); ir(Number(b.dataset.i));
     });
-    hero.addEventListener('mouseenter', function () { pausar(true); });
-    hero.addEventListener('mouseleave', function () { pausar(false); });
-    hero.addEventListener('focusin', function () { pausar(true); });
-    hero.addEventListener('focusout', function (e) { if (!hero.contains(e.relatedTarget)) pausar(false); });
-    hero.addEventListener('keydown', function (e) {
+    // pausa só com o mouse nos pontos ou navegando pelo teclado (o banner ocupa a
+    // tela quase toda: pausar com o mouse em qualquer lugar dele travava a troca)
+    var controles = hero.querySelector('.slide-controles');
+    if (controles) {
+      ouvir(controles, 'mouseenter', function () { pausar(true); });
+      ouvir(controles, 'mouseleave', function () { pausar(false); });
+    }
+    ouvir(hero, 'focusin', function (e) { if (e.target.matches(':focus-visible')) pausar(true); });
+    ouvir(hero, 'focusout', function (e) { if (pausado && !hero.contains(e.relatedTarget)) pausar(false); });
+    ouvir(hero, 'keydown', function (e) {
       if (e.key === 'ArrowRight') { ir(atual + 1); e.preventDefault(); }
       if (e.key === 'ArrowLeft') { ir(atual - 1); e.preventDefault(); }
     });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else if (!pausado) agendar(); });
+    ouvir(document, 'visibilitychange', function () { if (document.hidden) clearTimeout(timer); else if (!pausado && comecou) agendar(); });
     // arrastar no celular
     var x0 = null, y0 = null;
-    hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-    hero.addEventListener('touchend', function (e) {
+    ouvir(hero, 'touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    ouvir(hero, 'touchend', function (e) {
       if (x0 === null) return;
       var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) ir(atual + (dx < 0 ? 1 : -1));
       x0 = null;
     }, { passive: true });
+    // a tela passou de computador para celular (ou o contrário) e a mídia foi trocada
+    ouvir(hero, 'midia-trocada', function () { tocarVideo(atual); if (comecou && !pausado) agendar(); });
 
     tocarVideo(0);
     // o tempo só começa a contar depois da abertura
@@ -241,6 +309,9 @@
         aplicarBlocos(m.blocos);
         if (m.blocos && m.blocos['layout.grade']) desenharGrade(projetosAtuais, layoutGrade(m.blocos));
       }
+      var hero = document.querySelector('[data-hero]');
+      var bannerNovo = m.tipo === 'banner' ? m.banner : (m.tipo === 'blocos' && m.blocos ? m.blocos.banner : null);
+      if (hero && typeof bannerNovo === 'string') montarSlide(hero, lerBanner(bannerNovo, projetosAtuais));
       if (m.tipo === 'tema') aplicarTema(m.tema);
       if (m.tipo === 'img') aplicarImagem(m.chave, m.url);
       if (m.tipo === 'grade' && LAYOUTS_GRADE.indexOf(m.layout) >= 0) desenharGrade(projetosAtuais, m.layout);
@@ -288,7 +359,7 @@
         return '<a class="projeto-item ' + f[i] + ' sobe' + (modoEdicao ? ' visivel' : '') + '" style="--d:' + ((i % 2) * 120) + 'ms" href="/projeto/?p=' +
           encodeURIComponent(p.slug) + '"' + (modoEdicao ? ' data-projeto-slug="' + esc(p.slug) + '"' : '') + '>' +
           '<span class="projeto-cab"><span class="projeto-nome">' + esc(p.titulo) + '</span>' + tagsHtml(p.tags) + '</span>' +
-          '<span class="projeto-card">' + midia(p.capa, '') + '</span></a>';
+          '<span class="projeto-card">' + midia(p.capa, '', '', p.capaCel) + '</span></a>';
       }).join('');
       // capa em pé (mais alta que larga): centraliza o corte
       grade.querySelectorAll('.projeto-card img').forEach(function (img) {
@@ -326,7 +397,7 @@
         (layout === 'colunas' && i === meds.length - 1 && i % 2 === 1) ||
         (layout === 'destaque' && i === meds.length - 1 && i % 3 === 1);
       return '<div class="sobe midia-bloco' + (i === 0 ? ' primeira' : '') + (largo ? ' largo' : '') + (modoEdicao ? ' visivel' : '') + '">' +
-        midia(u, (p.titulo || 'Projeto') + ' — imagem ' + (i + 1), i === 0 ? 'fetchpriority="high"' : '') + '</div>' +
+        midia(u, (p.titulo || 'Projeto') + ' — imagem ' + (i + 1), i === 0 ? 'fetchpriority="high"' : '', i === 0 ? p.aberturaCel : '') + '</div>' +
         (i === 0 ? textoProjeto(p) : '');
     }).join('');
   }
@@ -361,7 +432,7 @@
     var projetos = dados.projetos || [];
 
     var hero = document.querySelector('[data-hero]');
-    if (hero) montarSlide(hero, projetos);
+    if (hero) montarSlide(hero, lerBanner(dados.blocos && dados.blocos.banner, projetos));
 
     projetosAtuais = projetos;
     desenharGrade(projetos, layoutGrade(dados.blocos));

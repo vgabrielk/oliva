@@ -109,3 +109,10 @@ alter table public.projetos add constraint projetos_layout_check check (layout i
 -- ---------------------------------------------------------------------
 alter table public.projetos add column if not exists tags text[] not null default '{}';
 alter table public.projetos add column if not exists descricao text not null default '';
+
+-- ---------------------------------------------------------------------
+-- 7. Versões para celular (vazio = usa a imagem do computador)
+--    O banner do topo fica na tabela site_blocos, chave 'banner'.
+-- ---------------------------------------------------------------------
+alter table public.projetos add column if not exists capa_celular_url text not null default '';
+alter table public.projetos add column if not exists abertura_celular_url text not null default '';
